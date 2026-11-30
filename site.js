@@ -7,7 +7,16 @@
    scroll motion in js/motion.js.
    ============================================================ */
 
-const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).get("motion") === "reduce";
+if (REDUCED_MOTION) document.documentElement.classList.add("reduce-motion");
+
+/* ---------------- Canvas fields (js/fields.js) ---------------- */
+if (typeof window.initSignalField === "function") {
+  const signal = initSignalField(document.getElementById("signalCanvas"), { reduced: REDUCED_MOTION });
+  signal.start();
+  const tokens = initTokenField(document.getElementById("tokenCanvas"), { reduced: REDUCED_MOTION, host: document.getElementById("contact") });
+  tokens.start();
+}
 
 /* ---------------- Reveal fallback ----------------
    motion.js owns reveals (adds .on to .rv). If it is missing or failed to load,
