@@ -18,10 +18,12 @@ if (typeof window.initSignalField === "function") {
   tokens.start();
 }
 
-/* ---------------- Reveal fallback ----------------
+/* ---------------- Scroll motion (js/motion.js) ----------------
    motion.js owns reveals (adds .on to .rv). If it is missing or failed to load,
    show everything at once so no content stays hidden. */
-if (typeof window.initMotion !== "function") {
+if (typeof window.initMotion === "function") {
+  initMotion({ reduced: REDUCED_MOTION });
+} else {
   document.querySelectorAll(".rv").forEach((el) => el.classList.add("on"));
 }
 
