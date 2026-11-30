@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f5f1" />
+  <meta name="theme-color" content="#07070b" />
   <title>Apri Rachmadi — AI Engineer & Data Scientist</title>
   <script>document.documentElement.classList.add("js");</script>
   <meta name="description" content="AI engineer shipping agents and the evaluation pipelines that prove they work — LLM-as-a-Judge, RAG, and production ML." />
@@ -25,149 +25,277 @@
   <link rel="apple-touch-icon" href="assets/site-icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="site.css" />
   <noscript>
     <style>
-      .reveal { opacity: 1; transform: none; transition: none; }
       .proj-filters, .view-all-wrap { display: none; }
     </style>
   </noscript>
 </head>
 <body>
-  <!-- INTRO / BOOT SEQUENCE (masks load; removed by site.js, hidden for no-JS & reduced-motion) -->
-  <div class="intro" id="intro" aria-hidden="true">
-    <span class="intro__head mono">Apri Rachmadi — folio 03 / 16 exhibits</span>
-    <div class="intro__inner">
-      <span class="intro__count mono" id="introCount">000</span>
-      <span class="intro__bar"><i id="introBar"></i></span>
-    </div>
-  </div>
-
-  <!-- SIGNATURE CURSOR -->
-  <div class="cursor" id="cursor" aria-hidden="true">
-    <div class="cursor__ring"></div>
-    <div class="cursor__dot"></div>
-    <span class="cursor__label mono" id="cursorLabel">Open</span>
-  </div>
-
   <!-- NAV -->
-  <header class="nav">
-    <div class="wrap nav__inner">
-      <a class="nav__brand" href="#top">apri<b>.</b>rachmadi<span class="nav__mark" aria-hidden="true">✳</span></a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#projects"><span>01</span> Projects</a>
-        <a href="#experience"><span>02</span> Experience</a>
-        <a href="#awards"><span>03</span> Awards</a>
-        <a href="#about"><span>04</span> About</a>
-        <a href="#contact"><span>05</span> Contact</a>
-      </nav>
+  <nav class="nav" aria-label="Primary">
+    <div class="nav__inner">
+      <a class="nav__brand" href="#top">Apri Rachmadi</a>
+      <div class="nav__links" id="navLinks">
+        <a href="#experience">Experience</a>
+        <a href="#awards">Awards</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
       <div class="nav__end">
-        <span class="nav__status mono"><span class="dot"></span>Open to work</span>
-        <a class="btn nav__cta" href="#contact">Hire me</a>
+        <span class="nav__status"><span class="dot" aria-hidden="true"></span>Open to work</span>
+        <a class="btn btn--sm nav__cta" href="#contact">Hire me</a>
+        <button class="nav__menu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
       </div>
     </div>
-  </header>
+  </nav>
 
   <main id="top">
     <!-- HERO -->
-    <section class="hero">
-      <canvas id="particleCanvas" aria-hidden="true"></canvas>
-      <div class="hero__grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="hero__spark hero__spark--1" aria-hidden="true">✦</span>
-      <span class="hero__spark hero__spark--2" aria-hidden="true">✧</span>
-      <span class="hero__spark hero__spark--3" aria-hidden="true">✦</span>
-      <span class="hero__vertical mono" aria-hidden="true">Exhibits / AI systems / <b id="exhibitYear">2026</b></span>
-
-      <div class="wrap hero__inner">
-        <div class="hero__topline reveal">
-          <p class="eyebrow typewriter" data-text="AI Engineer · Data Scientist">AI Engineer · Data Scientist</p>
-          <span class="hero__fig mono">APR-2026 / EDITION 03 — SHOWING: ALL EXHIBITS</span>
+    <section id="hero" class="hero">
+      <canvas id="signalCanvas" class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="hero__inner">
+        <div class="hero__head">
+          <div class="hero__kicker">
+            <p class="hero__eyebrow label rv">AI Engineer · Data Scientist</p>
+            <p class="hero__status label rv"><span class="dot" aria-hidden="true"></span>On the bench — open for collaboration</p>
+          </div>
+          <h1 class="hero__name" aria-label="Apri Rachmadi">Apri Rachmadi<span class="hero__dot" aria-hidden="true">.</span></h1>
         </div>
 
-        <h1 class="hero__title" aria-label="Apri Rachmadi">
-          <span class="hero__title-line mask" aria-hidden="true"><span class="mask__inner">Apri</span></span>
-          <span class="hero__title-line mask" aria-hidden="true"><span class="mask__inner">Rachmadi<span class="hero__star" aria-hidden="true">✳</span></span></span>
-        </h1>
-
         <div class="hero__body">
-          <div class="hero__intro mask reveal" >
-            <div class="mask__inner">
-              <p class="hero__tag">
-                <b>AI engineer</b> shipping agents and the evaluation pipelines
-                that prove they work — <b>LLM-as-a-Judge</b>, <b>RAG</b>, and
-                production <b>ML</b>. <span class="grad-text">Machines grade machines — I write the rubric.</span>
-              </p>
-              <div class="hero__cta">
-                <a class="btn btn--primary" href="#projects">Open the Index <span aria-hidden="true">↘</span></a>
-                <a class="btn" href="#contact">Commission Work</a>
-              </div>
-              <div class="hero__socials" aria-label="Social links">
-                <a href="https://github.com/aprirachmadi" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.4-5.5-6a4.7 4.7 0 0 1 1.2-3.3c-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.4 1.3a11.6 11.6 0 0 1 6.2 0c2.4-1.6 3.4-1.3 3.4-1.3.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .4.3.7 1 .7 2v3c0 .3.2.7.8.6A12 12 0 0 0 12 .6Z"/></svg>
-                </a>
-                <a href="https://huggingface.co/rachmadiapri" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M7.2 14.2c2.8 2.7 6.8 2.7 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                </a>
-                <a href="https://www.linkedin.com/in/apri-rachmadi/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.3H2.4V21h2.8V8.3ZM3.8 3A1.7 1.7 0 1 0 3.8 6.4 1.7 1.7 0 0 0 3.8 3ZM9 8.3H6.3V21H9v-6.3c0-1.7.3-3.3 2.4-3.3s2.1 1.9 2.1 3.4V21h2.8v-6.8c0-3.3-.7-5.8-4.2-5.8-1.7 0-2.8.9-3.2 1.7h-.1V8.3Z"/></svg>
-                </a>
-                <a href="mailto:rachmadiapri@gmail.com" aria-label="Email" title="Email">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6 8.5 6.4L20.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </a>
-              </div>
+          <div class="hero__left">
+            <p class="hero__lede rv">
+              <b>AI engineer</b> shipping agents and the evaluation pipelines
+              that prove they work — <b>LLM-as-a-Judge</b>, <b>RAG</b>, and
+              production <b>ML</b>. <span class="hero__punch">Machines grade machines — I write the rubric.</span>
+            </p>
+            <div class="hero__cta rv">
+              <a class="btn btn--primary" href="#projects">Open the Index <span aria-hidden="true">↘</span></a>
+              <a class="btn" href="#contact">Commission Work</a>
+            </div>
+            <div class="hero__socials rv" aria-label="Social links">
+              <a href="https://github.com/aprirachmadi" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.4-5.5-6a4.7 4.7 0 0 1 1.2-3.3c-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.4 1.3a11.6 11.6 0 0 1 6.2 0c2.4-1.6 3.4-1.3 3.4-1.3.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .4.3.7 1 .7 2v3c0 .3.2.7.8.6A12 12 0 0 0 12 .6Z"/></svg>
+              </a>
+              <a href="https://huggingface.co/rachmadiapri" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M7.2 14.2c2.8 2.7 6.8 2.7 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/in/apri-rachmadi/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.3H2.4V21h2.8V8.3ZM3.8 3A1.7 1.7 0 1 0 3.8 6.4 1.7 1.7 0 0 0 3.8 3ZM9 8.3H6.3V21H9v-6.3c0-1.7.3-3.3 2.4-3.3s2.1 1.9 2.1 3.4V21h2.8v-6.8c0-3.3-.7-5.8-4.2-5.8-1.7 0-2.8.9-3.2 1.7h-.1V8.3Z"/></svg>
+              </a>
+              <a href="mailto:rachmadiapri@gmail.com" aria-label="Email" title="Email">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6 8.5 6.4L20.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
             </div>
           </div>
 
-          <div class="hero__side mono reveal">
-            <span class="status-line"><span class="dot"></span>On the bench — open for collaboration</span>
-            <span class="hero__side-meta">Based in Indonesia<br>UTC+7 / Remote-ready</span>
-            <a class="hero__scroll" href="#projects"><span>Verify the work</span><b>↓</b></a>
+          <div class="hero__right">
+            <div class="hero__proof">
+              <div class="hero__row rv"><span class="hero__num" data-count="84" data-suffix="%">84%</span><span class="hero__key">LLM-judge human alignment</span></div>
+              <div class="hero__row rv"><span class="hero__num" data-count="89" data-suffix="%">89%</span><span class="hero__key">Multi-judge RAG alignment</span></div>
+              <div class="hero__row rv"><span class="hero__num" data-count="79" data-suffix="%">79%</span><span class="hero__key">Loan-fraud recall</span></div>
+              <div class="hero__row rv"><span class="hero__num" data-count="10" data-suffix="+">10+</span><span class="hero__key">Anomaly types, XAI-explained</span></div>
+            </div>
+            <p class="hero__meta label rv"><span>Based in Indonesia</span><span>UTC+7 / Remote-ready</span></p>
           </div>
-        </div>
-      </div>
-
-      <div class="hero__bottom">
-        <div class="wrap hero__bottom-inner mono">
-          <span>Apri Rachmadi — AI Systems</span>
-          <span>Exhibits 01–16 / verified &amp; on record</span>
-          <span>© 2026 / reserved for future evidence</span>
         </div>
       </div>
     </section>
 
-    <!-- MARQUEE -->
-    <div class="marquee mono" aria-hidden="true">
+    <!-- MARQUEE (items written once; motion.js clones them) -->
+    <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span class="marquee__row">Ships with receipts ✳ LLM-as-a-Judge ✳ 84% human alignment ✳ RAG ✳ multi-judge 89% ✳ agents ✳ yolo reading ballots at 0.8% CER ✳ fraud recall 79% ✳&nbsp;</span>
-        <span class="marquee__row">Ships with receipts ✳ LLM-as-a-Judge ✳ 84% human alignment ✳ RAG ✳ multi-judge 89% ✳ agents ✳ yolo reading ballots at 0.8% CER ✳ fraud recall 79% ✳&nbsp;</span>
+        <span>Ships with receipts</span> <i aria-hidden="true">✳</i>
+        <span>LLM-as-a-Judge</span> <i aria-hidden="true">✳</i>
+        <span>84% human alignment</span> <i aria-hidden="true">✳</i>
+        <span>RAG</span> <i aria-hidden="true">✳</i>
+        <span>multi-judge 89%</span> <i aria-hidden="true">✳</i>
+        <span>agents</span> <i aria-hidden="true">✳</i>
+        <span>yolo reading ballots at 0.8% CER</span> <i aria-hidden="true">✳</i>
+        <span>fraud recall 79%</span> <i aria-hidden="true">✳</i>
       </div>
     </div>
 
-    <!-- STATS / VERIFIED LEDGER -->
-    <div class="stats-band">
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section">
       <div class="wrap">
-        <div class="stats reveal">
-          <div class="stat"><div class="stat__num grad-text" data-count="84" data-suffix="%">84%</div><div class="stat__label">LLM-judge human alignment</div></div>
-          <div class="stat"><div class="stat__num grad-text" data-count="89" data-suffix="%">89%</div><div class="stat__label">Multi-judge RAG alignment</div></div>
-          <div class="stat"><div class="stat__num grad-text" data-count="79" data-suffix="%">79%</div><div class="stat__label">Loan-fraud recall</div></div>
-          <div class="stat"><div class="stat__num grad-text" data-count="10" data-suffix="+">10+</div><div class="stat__label">Anomaly types, XAI-explained</div></div>
+        <header class="sec-head">
+          <p class="sec-head__label label rv">01 / Experience</p>
+          <h2 class="sec-head__title" data-scramble>Where the scorecards came from.</h2>
+        </header>
+
+        <div class="jobs">
+          <article class="job">
+            <p class="job__when label rv">Jun 2025 — May 2026</p>
+            <div class="job__body">
+              <div class="job__head rv">
+                <span class="job__logo job__logo--solid"><img src="assets/logos/gdplabs.png" alt="" width="30" height="30" loading="lazy"></span>
+                <h3 class="job__role">AI Engineer / Data Scientist <span class="job__org">· GDP Labs</span></h3>
+              </div>
+              <div class="job__nums rv">
+                <div class="num"><b data-count="84" data-suffix="%">84%</b><small>LLM-judge human alignment</small></div>
+                <div class="num"><b data-count="89" data-suffix="%">89%</b><small>Multi-judge RAG alignment</small></div>
+                <div class="num"><b data-count="79" data-suffix="%">79%</b><small>Loan-fraud recall</small></div>
+                <div class="num"><b data-count="10" data-suffix="+">10+</b><small>Anomaly types, XAI-explained</small></div>
+              </div>
+              <ul class="job__bullets">
+                <li class="rv">Maintained the Benchmark Team's evaluation codebase for scalable, reproducible testing of emerging LLMs on proprietary datasets.</li>
+                <li class="rv">Built an automated LLM-as-a-Judge pipeline with 84% human alignment across RAG and agent use cases; a multiple-LLM-as-a-Judge setup reached 89% on RAG-specific cases.</li>
+                <li class="rv">Productionized vending-machine demand forecasting with stock-aware out-of-stock risk, scheduled retraining, drift monitoring, and ongoing migrations.</li>
+                <li class="rv">Built a loan-fraud screening pipeline with scheduled batch predictions, reaching 79% recall.</li>
+                <li class="rv">Developed hybrid attendance anomaly detection across 10+ anomaly types, with an XAI rationale for every flagged case.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="job">
+            <p class="job__when label rv">Oct 2024 — Jan 2025</p>
+            <div class="job__body">
+              <div class="job__head rv">
+                <span class="job__logo"><img src="assets/logos/spil.svg" alt="" width="30" height="30" loading="lazy"></span>
+                <h3 class="job__role">AI Engineer (Intern) <span class="job__org">· PT Salam Pacific Indonesia Lines</span></h3>
+              </div>
+              <ul class="job__bullets">
+                <li class="rv">Built an automated cashier system with YOLO11 detection at 82% mAP, MobileNet classification at 99%, and zero-shot segmentation for annotation.</li>
+                <li class="rv">Developed a Llama, LangChain, and ChromaDB audit assistant, a PaddleOCR receipt pipeline, and a collaborative-filtering recommender served through Flask.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="job">
+            <p class="job__when label rv">Apr 2024 — Aug 2024</p>
+            <div class="job__body">
+              <div class="job__head rv">
+                <span class="job__logo"><img src="assets/logos/braincore.png" alt="" width="30" height="30" loading="lazy"></span>
+                <h3 class="job__role">Data Scientist (Part-time Intern) <span class="job__org">· Braincore</span></h3>
+              </div>
+              <ul class="job__bullets">
+                <li class="rv">Built a Tableau dashboard for the KRL commuter line, analyzing schedule busyness and operating stations and trains.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="job">
+            <p class="job__when label rv">Aug 2023 — Dec 2023</p>
+            <div class="job__body">
+              <div class="job__head rv">
+                <span class="job__logo job__logo--wide"><img src="assets/logos/bangkit.png" alt="" width="30" height="30" loading="lazy"></span>
+                <h3 class="job__role">Machine Learning Cohort <span class="job__org">· Bangkit Academy (Google, Tokopedia, Gojek &amp; Traveloka)</span></h3>
+              </div>
+              <ul class="job__bullets">
+                <li class="rv">Graduated with Distinction, earning 94.24/100 across machine-learning foundations, deep learning, and deployment.</li>
+                <li class="rv">Developed UPCYCLE, a TensorFlow garbage classifier reaching 91% accuracy and deployed to Android with TensorFlow Lite.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="job">
+            <p class="job__when label rv">Aug 2021 — Mar 2025</p>
+            <div class="job__body">
+              <div class="job__head rv">
+                <span class="job__logo"><img src="assets/logos/undip.png" alt="" width="30" height="30" loading="lazy"></span>
+                <h3 class="job__role">B.Sc. Statistics <span class="job__org">· Universitas Diponegoro</span></h3>
+              </div>
+              <ul class="job__bullets">
+                <li class="rv">Graduated with a 3.73/4.00 GPA across 147 SKS; completed a TrOCR license-plate recognition thesis and served as an Algorithms &amp; Programming teaching assistant.</li>
+                <li class="rv">Reached the Satria Data finals for three consecutive years, from 2022 through 2024.</li>
+              </ul>
+            </div>
+          </article>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- AWARDS & HONORS -->
+    <section id="awards" class="section">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-head__label label rv">02 / Awards &amp; Honors</p>
+          <h2 class="sec-head__title" data-scramble>Five finals. One first place. Zero by accident.</h2>
+          <p class="sec-head__intro rv">Data-science and ML competition results across three years, including three consecutive Satria Data finals.</p>
+        </header>
+
+        <ol class="awards">
+          <li class="award award--win rv">
+            <p class="award__place">Best Metrics Performance</p>
+            <div class="award__main">
+              <h3 class="award__name">Satria Data Big Data Challenge 2024</h3>
+              <p class="award__meta"><span class="award__org">· BPTI Kemendikbud-Ristek</span> <span class="award__year">2024</span></p>
+              <p class="award__desc">LightGBM topic classification on political tweets in the preliminary round; in the finals, LDA topic modeling and RoBERTa sentiment analysis on discussion around the 2024 presidential election.</p>
+            </div>
+          </li>
+          <li class="award award--win rv">
+            <p class="award__place">1st Place</p>
+            <div class="award__main">
+              <h3 class="award__name">Gammafest Data Science Competition</h3>
+              <p class="award__meta"><span class="award__org">· Gamma Sigma Beta, IPB University</span> <span class="award__year">2024</span></p>
+              <p class="award__desc">A YOLOv8 detection model (99.5% mAP) plus EfficientNetV2B0 number classification (99.84% F1) to automatically count votes on SIREKAP forms.</p>
+            </div>
+          </li>
+          <li class="award rv">
+            <p class="award__place">Semifinalist</p>
+            <div class="award__main">
+              <h3 class="award__name">Logika UI Statistics Team Competition</h3>
+              <p class="award__meta"><span class="award__org">· HM Departemen Matematika, Universitas Indonesia</span> <span class="award__year">2024</span></p>
+              <p class="award__desc">Data preprocessing, multi-table joins, feature engineering, and EDA to build an ML model for credit-scoring classification.</p>
+            </div>
+          </li>
+          <li class="award rv">
+            <p class="award__place">Top 15 · Semifinalist</p>
+            <div class="award__main">
+              <h3 class="award__name">Pekan Raya Statistika (PRS) ASEAN Data Analysis</h3>
+              <p class="award__meta"><span class="award__org">· HM Statistika, ITS</span> <span class="award__year">2023</span></p>
+              <p class="award__desc">Preprocessing, visualization, and a LightGBM classifier predicting network-attack type, reaching a 99.58% F1-score.</p>
+            </div>
+          </li>
+          <li class="award rv">
+            <p class="award__place">Finalist</p>
+            <div class="award__main">
+              <h3 class="award__name">Satria Data Big Data Challenge 2023</h3>
+              <p class="award__meta"><span class="award__org">· BPTI Kemendikbud-Ristek</span> <span class="award__year">2023</span></p>
+              <p class="award__desc">A TrOCR model for licence-plate recognition in the preliminary round; in the finals, a Siamese BERT to detect disharmony in capital &amp; taxation laws.</p>
+            </div>
+          </li>
+          <li class="award rv">
+            <p class="award__place">Finalist</p>
+            <div class="award__main">
+              <h3 class="award__name">Joints Data Mining Competition</h3>
+              <p class="award__meta"><span class="award__org">· HIMAKOM, UGM</span> <span class="award__year">2023</span></p>
+              <p class="award__desc">Damage-grade classification for earthquakes and image classification for early fire detection using deep learning.</p>
+            </div>
+          </li>
+          <li class="award rv">
+            <p class="award__place">Finalist</p>
+            <div class="award__main">
+              <h3 class="award__name">Satria Data Big Data Challenge 2022</h3>
+              <p class="award__meta"><span class="award__org">· BPTI Kemendikbud-Ristek</span> <span class="award__year">2022</span></p>
+              <p class="award__desc">Analysis of patient-return status for BPJS Health participants and public-opinion analysis of BPJS services on Twitter using IndoBERT and BERTopic.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
 
     <!-- PROJECTS -->
-    <section id="projects" data-index="01">
+    <section id="projects" class="section">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">01 / Projects</p>
-          <h2><span class="mask"><span class="mask__inner">Sixteen exhibits. <span class="grad-text">Nothing runs unaudited.</span></span></span></h2>
-          <p>Systems I designed, trained, and built — with the metrics that matter.</p>
-          <p>Open any exhibit to expand the full breakdown.</p>
-        </div>
+        <header class="sec-head">
+          <p class="sec-head__label label rv">03 / Projects</p>
+          <h2 class="sec-head__title" data-scramble>Sixteen exhibits. Nothing runs unaudited.</h2>
+          <div class="sec-head__intro rv">
+            <p>Systems I designed, trained, and built — with the metrics that matter.</p>
+            <p>Open any exhibit to expand the full breakdown.</p>
+          </div>
+        </header>
 
-        <div class="proj-filters reveal" id="projectFilters"></div>
-        <div class="projects" id="projectGrid">
+        <div class="proj-spotlight" id="projectSpotlight"></div>
+        <div class="proj-cards" id="projectCards"></div>
+        <div class="proj-filters" id="projectFilters"></div>
+        <div class="projects" id="projectIndex">
           <!-- Static copy of PROJECTS in site.js for crawlers and no-JS readers; site.js replaces it.
                Keep in sync: node tests/static-projects-sync.cjs -->
           <article class="project project--static reveal">
@@ -273,245 +401,122 @@
       </div>
     </section>
 
-    <!-- EXPERIENCE -->
-    <section id="experience" data-index="02">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">02 / Experience</p>
-          <h2><span class="mask"><span class="mask__inner">Where the <span class="grad-text">scorecards came from.</span></span></span></h2>
-        </div>
-
-        <div class="timeline">
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-stamp" aria-hidden="true"><img class="tl-stamp__logo" src="assets/logos/gdplabs.png" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="tl-item__role">AI Engineer / Data Scientist</span>
-              <span class="tl-item__co">· GDP Labs</span>
-              <span class="tl-item__date">Jun 2025 — May 2026</span>
-            </div>
-            <ul class="tl-item__list">
-              <li>Maintained the Benchmark Team's evaluation codebase for scalable, reproducible testing of emerging LLMs on proprietary datasets.</li>
-              <li>Built an automated LLM-as-a-Judge pipeline with 84% human alignment across RAG and agent use cases; a multiple-LLM-as-a-Judge setup reached 89% on RAG-specific cases.</li>
-              <li>Productionized vending-machine demand forecasting with stock-aware out-of-stock risk, scheduled retraining, drift monitoring, and ongoing migrations.</li>
-              <li>Built a loan-fraud screening pipeline with scheduled batch predictions, reaching 79% recall.</li>
-              <li>Developed hybrid attendance anomaly detection across 10+ anomaly types, with an XAI rationale for every flagged case.</li>
-            </ul>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-stamp" aria-hidden="true"><img class="tl-stamp__logo" src="assets/logos/spil.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="tl-item__role">AI Engineer (Intern)</span>
-              <span class="tl-item__co">· PT Salam Pacific Indonesia Lines</span>
-              <span class="tl-item__date">Oct 2024 — Jan 2025</span>
-            </div>
-            <ul class="tl-item__list">
-              <li>Built an automated cashier system with YOLO11 detection at 82% mAP, MobileNet classification at 99%, and zero-shot segmentation for annotation.</li>
-              <li>Developed a Llama, LangChain, and ChromaDB audit assistant, a PaddleOCR receipt pipeline, and a collaborative-filtering recommender served through Flask.</li>
-            </ul>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-stamp" aria-hidden="true"><img class="tl-stamp__logo" src="assets/logos/braincore.png" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="tl-item__role">Data Scientist (Part-time Intern)</span>
-              <span class="tl-item__co">· Braincore</span>
-              <span class="tl-item__date">Apr 2024 — Aug 2024</span>
-            </div>
-            <ul class="tl-item__list">
-              <li>Built a Tableau dashboard for the KRL commuter line, analyzing schedule busyness and operating stations and trains.</li>
-            </ul>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-stamp" aria-hidden="true"><img class="tl-stamp__logo" src="assets/logos/bangkit.png" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="tl-item__role">Machine Learning Cohort</span>
-              <span class="tl-item__co">· Bangkit Academy (Google, Tokopedia, Gojek &amp; Traveloka)</span>
-              <span class="tl-item__date">Aug 2023 — Dec 2023</span>
-            </div>
-            <ul class="tl-item__list">
-              <li>Graduated with Distinction, earning 94.24/100 across machine-learning foundations, deep learning, and deployment.</li>
-              <li>Developed UPCYCLE, a TensorFlow garbage classifier reaching 91% accuracy and deployed to Android with TensorFlow Lite.</li>
-            </ul>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-stamp" aria-hidden="true"><img class="tl-stamp__logo" src="assets/logos/undip.png" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="tl-item__role">B.Sc. Statistics</span>
-              <span class="tl-item__co">· Universitas Diponegoro</span>
-              <span class="tl-item__date">Aug 2021 — Mar 2025</span>
-            </div>
-            <ul class="tl-item__list">
-              <li>Graduated with a 3.73/4.00 GPA across 147 SKS; completed a TrOCR license-plate recognition thesis and served as an Algorithms &amp; Programming teaching assistant.</li>
-              <li>Reached the Satria Data finals for three consecutive years, from 2022 through 2024.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- AWARDS & HONORS -->
-    <section id="awards" data-index="03">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">03 / Awards &amp; Honors</p>
-          <h2><span class="mask"><span class="mask__inner">Five finals. One first place. <span class="grad-text">Zero by accident.</span></span></span></h2>
-          <p>Data-science and ML competition results across three years, including three consecutive Satria Data finals.</p>
-        </div>
-
-        <div class="timeline timeline--compact">
-          <div class="tl-item tl-item--featured reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Satria Data Big Data Challenge 2024</span>
-              <span class="tl-item__co">· BPTI Kemendikbud-Ristek</span>
-              <span class="tl-item__date">2024</span>
-            </div>
-            <span class="tl-item__place tl-item__place--gold">Best Metrics Performance</span>
-            <p class="tl-item__desc">LightGBM topic classification on political tweets in the preliminary round; in the finals, LDA topic modeling and RoBERTa sentiment analysis on discussion around the 2024 presidential election.</p>
-          </div>
-          <div class="tl-item tl-item--featured reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Gammafest Data Science Competition</span>
-              <span class="tl-item__co">· Gamma Sigma Beta, IPB University</span>
-              <span class="tl-item__date">2024</span>
-            </div>
-            <span class="tl-item__place tl-item__place--gold">1st Place</span>
-            <p class="tl-item__desc">A YOLOv8 detection model (99.5% mAP) plus EfficientNetV2B0 number classification (99.84% F1) to automatically count votes on SIREKAP forms.</p>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Logika UI Statistics Team Competition</span>
-              <span class="tl-item__co">· HM Departemen Matematika, Universitas Indonesia</span>
-              <span class="tl-item__date">2024</span>
-            </div>
-            <span class="tl-item__place">Semifinalist</span>
-            <p class="tl-item__desc">Data preprocessing, multi-table joins, feature engineering, and EDA to build an ML model for credit-scoring classification.</p>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Pekan Raya Statistika (PRS) ASEAN Data Analysis</span>
-              <span class="tl-item__co">· HM Statistika, ITS</span>
-              <span class="tl-item__date">2023</span>
-            </div>
-            <span class="tl-item__place">Top 15 · Semifinalist</span>
-            <p class="tl-item__desc">Preprocessing, visualization, and a LightGBM classifier predicting network-attack type, reaching a 99.58% F1-score.</p>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Satria Data Big Data Challenge 2023</span>
-              <span class="tl-item__co">· BPTI Kemendikbud-Ristek</span>
-              <span class="tl-item__date">2023</span>
-            </div>
-            <span class="tl-item__place">Finalist</span>
-            <p class="tl-item__desc">A TrOCR model for licence-plate recognition in the preliminary round; in the finals, a Siamese BERT to detect disharmony in capital &amp; taxation laws.</p>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Joints Data Mining Competition</span>
-              <span class="tl-item__co">· HIMAKOM, UGM</span>
-              <span class="tl-item__date">2023</span>
-            </div>
-            <span class="tl-item__place">Finalist</span>
-            <p class="tl-item__desc">Damage-grade classification for earthquakes and image classification for early fire detection using deep learning.</p>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-item__head">
-              <span class="tl-item__role">Satria Data Big Data Challenge 2022</span>
-              <span class="tl-item__co">· BPTI Kemendikbud-Ristek</span>
-              <span class="tl-item__date">2022</span>
-            </div>
-            <span class="tl-item__place">Finalist</span>
-            <p class="tl-item__desc">Analysis of patient-return status for BPJS Health participants and public-opinion analysis of BPJS services on Twitter using IndoBERT and BERTopic.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ABOUT / SKILLS -->
-    <section id="about" data-index="04">
+    <section id="about" class="section">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">04 / About</p>
-          <h2><span class="mask"><span class="mask__inner">Statistically trained. <span class="grad-text">Production-hardened.</span></span></span></h2>
-          <p>
-            Statistics graduate of Universitas Diponegoro and a Bangkit Machine
-            Learning Distinction graduate — I build models end-to-end across
-            LLMs, computer vision, NLP, and tabular data, with a strong
-            analytical foundation honed through national data competitions.
-          </p>
-        </div>
+        <header class="sec-head">
+          <p class="sec-head__label label rv">04 / About</p>
+          <h2 class="sec-head__title" data-scramble>Statistically trained. Production-hardened.</h2>
+        </header>
+      </div>
 
-        <div class="skills-grid">
-          <div class="skill-cat reveal">
-            <h3>Languages</h3>
-            <div class="chips"><span class="chip">Python</span><span class="chip">TypeScript</span><span class="chip">SQL</span><span class="chip">R</span></div>
-          </div>
-          <div class="skill-cat reveal">
-            <h3>AI Agents &amp; LLMs</h3>
-            <div class="chips"><span class="chip">LangGraph</span><span class="chip">LangChain</span><span class="chip">Tool Calling</span><span class="chip">RAG</span><span class="chip">LLM Evaluation</span><span class="chip">Langfuse</span></div>
-          </div>
-          <div class="skill-cat reveal">
-            <h3>ML / Deep Learning</h3>
-            <div class="chips"><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">Transformers</span><span class="chip">scikit-learn</span><span class="chip">LightGBM</span></div>
-          </div>
-          <div class="skill-cat reveal">
-            <h3>Computer Vision</h3>
-            <div class="chips"><span class="chip">YOLOv8 / YOLO11</span><span class="chip">TrOCR</span><span class="chip">PaddleOCR</span><span class="chip">MobileNet</span><span class="chip">OpenCV</span></div>
-          </div>
-          <div class="skill-cat reveal">
-            <h3>Data &amp; Retrieval</h3>
-            <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">pgvector</span><span class="chip">SQLite</span><span class="chip">ChromaDB</span><span class="chip">pandas</span><span class="chip">NumPy</span></div>
-          </div>
-          <div class="skill-cat reveal">
-            <h3>Serving &amp; Apps</h3>
-            <div class="chips"><span class="chip">FastAPI</span><span class="chip">Flask</span><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">Streamlit</span><span class="chip">Docker</span></div>
-          </div>
+      <div class="statement">
+        <div class="statement__pin wrap">
+          <p class="statement__text" id="aboutText">Statistics graduate of <span class="hl">Universitas Diponegoro</span> and a <span class="hl">Bangkit Machine Learning Distinction graduate</span> — I build models end-to-end across LLMs, computer vision, NLP, and tabular data, with a strong analytical foundation honed through <span class="hl">national data competitions</span>.</p>
+          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="Universitas">GPA 3.73</span>
+          <span class="pill" data-decor aria-hidden="true" data-at="Bangkit">94.24 / 100</span>
+          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="national">5 finals · 1st place</span>
         </div>
+      </div>
+
+      <div class="stack wrap">
+        <article class="skill-card rv" style="--glow: var(--aqua)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">01 / 06</span>
+            <h3 class="skill-card__title">Languages</h3>
+          </div>
+          <div class="skill-card__tags"><span>Python</span><span>TypeScript</span><span>SQL</span><span>R</span></div>
+        </article>
+        <article class="skill-card rv" style="--glow: var(--violet)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">02 / 06</span>
+            <h3 class="skill-card__title">AI Agents &amp; LLMs</h3>
+          </div>
+          <div class="skill-card__tags"><span>LangGraph</span><span>LangChain</span><span>Tool Calling</span><span>RAG</span><span>LLM Evaluation</span><span>Langfuse</span></div>
+        </article>
+        <article class="skill-card rv" style="--glow: var(--glow-blue)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">03 / 06</span>
+            <h3 class="skill-card__title">ML / Deep Learning</h3>
+          </div>
+          <div class="skill-card__tags"><span>PyTorch</span><span>TensorFlow</span><span>Transformers</span><span>scikit-learn</span><span>LightGBM</span></div>
+        </article>
+        <article class="skill-card rv" style="--glow: var(--aqua)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">04 / 06</span>
+            <h3 class="skill-card__title">Computer Vision</h3>
+          </div>
+          <div class="skill-card__tags"><span>YOLOv8 / YOLO11</span><span>TrOCR</span><span>PaddleOCR</span><span>MobileNet</span><span>OpenCV</span></div>
+        </article>
+        <article class="skill-card rv" style="--glow: var(--violet)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">05 / 06</span>
+            <h3 class="skill-card__title">Data &amp; Retrieval</h3>
+          </div>
+          <div class="skill-card__tags"><span>PostgreSQL</span><span>pgvector</span><span>SQLite</span><span>ChromaDB</span><span>pandas</span><span>NumPy</span></div>
+        </article>
+        <article class="skill-card rv" style="--glow: var(--glow-blue)">
+          <div class="skill-card__head">
+            <span class="skill-card__idx label" data-decor aria-hidden="true">06 / 06</span>
+            <h3 class="skill-card__title">Serving &amp; Apps</h3>
+          </div>
+          <div class="skill-card__tags"><span>FastAPI</span><span>Flask</span><span>React</span><span>Node.js</span><span>Streamlit</span><span>Docker</span></div>
+        </article>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" data-index="05">
-      <div class="wrap contact-grid">
-        <div class="contact-info reveal">
-          <p class="eyebrow">05 / Contact</p>
-          <h2><span class="mask"><span class="mask__inner">Let's put something <span class="grad-text">on the record.</span></span></h2>
-          <p>Open to AI / ML Engineer and Data Scientist roles. The fastest way to reach me is email.</p>
-          <a class="mail" href="mailto:rachmadiapri@gmail.com">rachmadiapri@gmail.com</a>
-          <div class="socials">
+    <section id="contact" class="section contact">
+      <canvas id="tokenCanvas" class="contact__canvas" aria-hidden="true"></canvas>
+      <div class="wrap contact__grid">
+        <div class="contact__main">
+          <header class="sec-head sec-head--flush">
+            <p class="sec-head__label label rv">05 / Contact</p>
+            <h2 class="sec-head__title contact__title" data-scramble>Let's put something on the record.</h2>
+            <p class="sec-head__intro rv">Open to AI / ML Engineer and Data Scientist roles. The fastest way to reach me is email.</p>
+          </header>
+          <a class="contact__email rv" href="mailto:rachmadiapri@gmail.com">rachmadiapri@gmail.com</a>
+          <div class="contact__socials rv">
             <a href="https://github.com/aprirachmadi" target="_blank" rel="noopener">GitHub</a>
             <a href="https://huggingface.co/rachmadiapri" target="_blank" rel="noopener">Hugging Face</a>
             <a href="https://www.linkedin.com/in/apri-rachmadi/" target="_blank" rel="noopener">LinkedIn</a>
             <a href="mailto:rachmadiapri@gmail.com">Email</a>
           </div>
-        </div>
 
-        <form class="form reveal" id="contactForm" action="https://formspree.io/f/xpznkgab" method="POST">
-          <div class="field">
-            <label for="name">Name</label>
-            <input id="name" name="name" type="text" placeholder="Jane Doe" required />
-          </div>
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" placeholder="jane@company.com" required />
-          </div>
-          <div class="field">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" placeholder="Tell me about the role or project..." required></textarea>
-          </div>
-          <button class="btn btn--primary form__btn" type="submit">Send message</button>
-          <p class="form__ok" id="formOk" role="status" aria-live="polite">Thanks — your message is on its way. I'll get back to you shortly.</p>
-        </form>
+          <form class="form rv" id="contactForm" action="https://formspree.io/f/xpznkgab" method="POST">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" placeholder="Jane Doe" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="jane@company.com" required />
+            </div>
+            <div class="field field--full">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" placeholder="Tell me about the role or project..." required></textarea>
+            </div>
+            <button class="btn btn--primary form__btn" type="submit">Send message</button>
+            <p class="form__ok" id="formOk" role="status" aria-live="polite">Thanks — your message is on its way. I'll get back to you shortly.</p>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__inner">
+      <span class="footer__handle">apri<b>.</b>rachmadi</span>
       <span class="footer__fig">AI Systems / Evidence / Impact</span>
       <span>© 2026 Apri Rachmadi</span>
       <span>Designed &amp; built from signal, not noise.</span>
     </div>
   </footer>
 
-  <script src="site.js?v=evidence-precession-20261106"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script defer src="js/fields.js"></script>
+  <script defer src="js/opening.js"></script>
+  <script defer src="js/motion.js"></script>
+  <script defer src="site.js?v=signal-20261201"></script>
 </body>
 </html>
