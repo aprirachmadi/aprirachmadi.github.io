@@ -1,6 +1,6 @@
 # aprirachmadi.github.io
 
-Personal portfolio of **Apri Dwi Rachmadi** — AI Engineer & Data Scientist.
+Personal portfolio of **Apri Rachmadi** — AI Engineer & Data Scientist.
 
 A single-page portfolio built as a **plain static site** (no framework, no build step):
 hand-written HTML, CSS, and vanilla JavaScript. It showcases an about/skills
