@@ -6,7 +6,7 @@ A single-page portfolio built as a **plain static site** (no framework, no build
 hand-written HTML, CSS, and vanilla JavaScript. It showcases an about/skills
 overview, a filterable single-column projects list with inline expandable details
 (accordion), a work-experience and awards timeline, and a contact section, in a
-refined academic editorial theme (warm neutral base, indigo/cyan accents).
+acid graphics / technical futurism theme (see [Design style](#design-style)).
 
 ## Design style
 
@@ -32,7 +32,7 @@ What it is not:
 ## Tech stack
 
 - **HTML / CSS / vanilla JS** — zero dependencies, no bundler.
-- **Google Fonts** (Inter + Lora) loaded via CDN.
+- **Google Fonts** (Space Grotesk + DM Mono) loaded via CDN.
 - **Formspree** for the contact form (`site.js` posts to Formspree).
 - Hosted on **GitHub Pages** (served straight from the repo root).
 
