@@ -24,6 +24,15 @@ const defaults = {
     "folio 03 / 16 exhibits",
   ],
   order: {
+    labels: ["01 / Experience", "02 / Awards & Honors", "03 / Projects", "04 / About", "05 / Contact"],
+    // section headings, used as window boundaries for the per-entry checks
+    headings: {
+      experience: "Where the scorecards came from.",
+      awards: "Five finals. One first place. Zero by accident.",
+      projects: "Sixteen exhibits. Nothing runs unaudited.",
+      about: "Statistically trained. Production-hardened.",
+      contact: "Let's put something on the record.",
+    },
     sections: ["experience", "awards", "projects", "about", "contact"],
     experience: ["GDP Labs", "PT Salam Pacific Indonesia Lines", "Braincore", "Bangkit Academy", "Universitas Diponegoro"],
     awards: [
@@ -41,7 +50,7 @@ let prev = {};
 try { prev = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch {}
 const transforms = prev.transforms || defaults.transforms;
 const removedApproved = prev.removedApproved || defaults.removedApproved;
-const order = prev.order || defaults.order;
+const order = { ...defaults.order, ...(prev.order || {}) };
 
 // ---- minimal HTML tree -------------------------------------------------
 const VOID = new Set(["meta", "link", "img", "br", "hr", "input", "source", "wbr"]);
@@ -121,16 +130,16 @@ const allInline = (n) => n.children.every((c) => c.text !== undefined || (INLINE
 const ownText = (n) => n.children.some((c) => c.text !== undefined && c.text.trim() !== "");
 
 const strings = [];
-function walk(n) {
+function walk(n, out = strings) {
   if (n.text !== undefined || skipped(n) || glyphOnly(n)) return;
   const t = textOf(n);
-  if (/^h[1-6]$/.test(n.tag)) { if (t) strings.push(...textParts(n)); return; } // headings: whole, never fragments
+  if (/^h[1-6]$/.test(n.tag)) { if (t) out.push(...textParts(n)); return; } // headings: whole, never fragments
   if (n.tag !== "#root" && t && allInline(n) && (ownText(n) || n.children.length === 0 || !n.children.some((c) => c.tag))) {
-    strings.push(...textParts(n));
-    if (n.children.some((c) => c.tag)) n.children.forEach((c) => c.tag && walk(c)); // also the parts
+    out.push(...textParts(n));
+    if (n.children.some((c) => c.tag)) n.children.forEach((c) => c.tag && walk(c, out)); // also the parts
     return;
   }
-  n.children.forEach(walk);
+  n.children.forEach((c) => walk(c, out));
 }
 // body without the intro boot head handled below; <title> is in <head>
 const body = byTag("body")[0];
@@ -158,8 +167,30 @@ const transform = (s) => transforms.reduce((acc, [from, to]) => acc.split(from).
 const removedHit = (pre) => removedApproved.some((r) => pre.includes(r));
 const uniq = (a) => [...new Set(a)];
 
-const required = uniq(strings.filter((s) => !removedHit(s)).map(transform)).filter(Boolean);
+// Section numbering is being redone (order.labels checks the new numbers), so required keeps only the words.
+const stripNumber = (s) => s.replace(/^0[1-5](?: \/)? (?=\p{L})/u, "");
+const required = uniq(strings.filter((s) => !removedHit(s) && !/^0[1-5]$/.test(s)).map(transform).map(stripNumber)).filter(Boolean);
 const requiredAttrs = uniq([...attrs, ...attrList].filter(Boolean).map(transform));
+
+// per-entry records: every field must appear inside that entry's own window (see content-inventory.cjs)
+function entries(sectionId) {
+  const sec = find(body, (n) => n.attrs.id === sectionId)[0];
+  return find(sec, (n) => /\btl-item\b/.test(n.attrs.class || "")).map((item) => {
+    const fields = [];
+    item.children.forEach((c) => c.tag && walk(c, fields));
+    return uniq(fields.map(transform).map((f) => f.replace(/^· /, ""))).filter(Boolean);
+  });
+}
+const entryRecords = {};
+for (const group of ["experience", "awards"]) {
+  const lists = entries(group);
+  assertSame(lists.length, order[group].length, `${group} entry count`);
+  entryRecords[group] = order[group].map((name, i) => {
+    if (!lists[i].some((f) => f.includes(name))) throw new Error(`${group} entry ${i} does not contain ${name}`);
+    return { name, fields: lists[i] };
+  });
+}
+function assertSame(a, b, what) { if (a !== b) throw new Error(`${what}: ${a} vs ${b}`); }
 
 const out = {
   transforms,
@@ -167,6 +198,7 @@ const out = {
   required,
   requiredAttrs,
   order,
+  entries: entryRecords,
   projects: JSON.parse(JSON.stringify(evalProjects())),
 };
 fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");

@@ -22,16 +22,11 @@
     "Apri Rachmadi — AI Engineer & Data Scientist",
     "apri.rachmadi",
     ".",
-    "01 Projects",
-    "01",
-    "02 Experience",
-    "02",
-    "03 Awards",
-    "03",
-    "04 About",
-    "04",
-    "05 Contact",
-    "05",
+    "Projects",
+    "Experience",
+    "Awards",
+    "About",
+    "Contact",
     "Open to work",
     "Hire me",
     "2026",
@@ -57,12 +52,10 @@
     "Loan-fraud recall",
     "10+",
     "Anomaly types, XAI-explained",
-    "01 / Projects",
     "Sixteen exhibits. Nothing runs unaudited.",
     "Systems I designed, trained, and built — with the metrics that matter.",
     "Open any exhibit to expand the full breakdown.",
     "View all projects",
-    "02 / Experience",
     "Where the scorecards came from.",
     "AI Engineer / Data Scientist",
     "· GDP Labs",
@@ -91,7 +84,7 @@
     "Aug 2021 — Mar 2025",
     "Graduated with a 3.73/4.00 GPA across 147 SKS; completed a TrOCR license-plate recognition thesis and served as an Algorithms & Programming teaching assistant.",
     "Reached the Satria Data finals for three consecutive years, from 2022 through 2024.",
-    "03 / Awards & Honors",
+    "Awards & Honors",
     "Five finals. One first place. Zero by accident.",
     "Data-science and ML competition results across three years, including three consecutive Satria Data finals.",
     "Satria Data Big Data Challenge 2024",
@@ -121,7 +114,6 @@
     "Satria Data Big Data Challenge 2022",
     "2022",
     "Analysis of patient-return status for BPJS Health participants and public-opinion analysis of BPJS services on Twitter using IndoBERT and BERTopic.",
-    "04 / About",
     "Statistically trained. Production-hardened.",
     "Statistics graduate of Universitas Diponegoro and a Bangkit Machine Learning Distinction graduate — I build models end-to-end across LLMs, computer vision, NLP, and tabular data, with a strong analytical foundation honed through national data competitions.",
     "Languages",
@@ -161,7 +153,6 @@
     "Node.js",
     "Streamlit",
     "Docker",
-    "05 / Contact",
     "Let's put something on the record.",
     "Open to AI / ML Engineer and Data Scientist roles. The fastest way to reach me is email.",
     "rachmadiapri@gmail.com",
@@ -203,6 +194,20 @@
     "Tell me about the role or project..."
   ],
   "order": {
+    "labels": [
+      "01 / Experience",
+      "02 / Awards & Honors",
+      "03 / Projects",
+      "04 / About",
+      "05 / Contact"
+    ],
+    "headings": {
+      "experience": "Where the scorecards came from.",
+      "awards": "Five finals. One first place. Zero by accident.",
+      "projects": "Sixteen exhibits. Nothing runs unaudited.",
+      "about": "Statistically trained. Production-hardened.",
+      "contact": "Let's put something on the record."
+    },
     "sections": [
       "experience",
       "awards",
@@ -225,6 +230,134 @@
       "Satria Data Big Data Challenge 2023",
       "Joints Data Mining Competition",
       "Satria Data Big Data Challenge 2022"
+    ]
+  },
+  "entries": {
+    "experience": [
+      {
+        "name": "GDP Labs",
+        "fields": [
+          "AI Engineer / Data Scientist",
+          "GDP Labs",
+          "Jun 2025 — May 2026",
+          "Maintained the Benchmark Team's evaluation codebase for scalable, reproducible testing of emerging LLMs on proprietary datasets.",
+          "Built an automated LLM-as-a-Judge pipeline with 84% human alignment across RAG and agent use cases; a multiple-LLM-as-a-Judge setup reached 89% on RAG-specific cases.",
+          "Productionized vending-machine demand forecasting with stock-aware out-of-stock risk, scheduled retraining, drift monitoring, and ongoing migrations.",
+          "Built a loan-fraud screening pipeline with scheduled batch predictions, reaching 79% recall.",
+          "Developed hybrid attendance anomaly detection across 10+ anomaly types, with an XAI rationale for every flagged case."
+        ]
+      },
+      {
+        "name": "PT Salam Pacific Indonesia Lines",
+        "fields": [
+          "AI Engineer (Intern)",
+          "PT Salam Pacific Indonesia Lines",
+          "Oct 2024 — Jan 2025",
+          "Built an automated cashier system with YOLO11 detection at 82% mAP, MobileNet classification at 99%, and zero-shot segmentation for annotation.",
+          "Developed a Llama, LangChain, and ChromaDB audit assistant, a PaddleOCR receipt pipeline, and a collaborative-filtering recommender served through Flask."
+        ]
+      },
+      {
+        "name": "Braincore",
+        "fields": [
+          "Data Scientist (Part-time Intern)",
+          "Braincore",
+          "Apr 2024 — Aug 2024",
+          "Built a Tableau dashboard for the KRL commuter line, analyzing schedule busyness and operating stations and trains."
+        ]
+      },
+      {
+        "name": "Bangkit Academy",
+        "fields": [
+          "Machine Learning Cohort",
+          "Bangkit Academy (Google, Tokopedia, Gojek & Traveloka)",
+          "Aug 2023 — Dec 2023",
+          "Graduated with Distinction, earning 94.24/100 across machine-learning foundations, deep learning, and deployment.",
+          "Developed UPCYCLE, a TensorFlow garbage classifier reaching 91% accuracy and deployed to Android with TensorFlow Lite."
+        ]
+      },
+      {
+        "name": "Universitas Diponegoro",
+        "fields": [
+          "B.Sc. Statistics",
+          "Universitas Diponegoro",
+          "Aug 2021 — Mar 2025",
+          "Graduated with a 3.73/4.00 GPA across 147 SKS; completed a TrOCR license-plate recognition thesis and served as an Algorithms & Programming teaching assistant.",
+          "Reached the Satria Data finals for three consecutive years, from 2022 through 2024."
+        ]
+      }
+    ],
+    "awards": [
+      {
+        "name": "Satria Data Big Data Challenge 2024",
+        "fields": [
+          "Satria Data Big Data Challenge 2024",
+          "BPTI Kemendikbud-Ristek",
+          "2024",
+          "Best Metrics Performance",
+          "LightGBM topic classification on political tweets in the preliminary round; in the finals, LDA topic modeling and RoBERTa sentiment analysis on discussion around the 2024 presidential election."
+        ]
+      },
+      {
+        "name": "Gammafest Data Science Competition",
+        "fields": [
+          "Gammafest Data Science Competition",
+          "Gamma Sigma Beta, IPB University",
+          "2024",
+          "1st Place",
+          "A YOLOv8 detection model (99.5% mAP) plus EfficientNetV2B0 number classification (99.84% F1) to automatically count votes on SIREKAP forms."
+        ]
+      },
+      {
+        "name": "Logika UI Statistics Team Competition",
+        "fields": [
+          "Logika UI Statistics Team Competition",
+          "HM Departemen Matematika, Universitas Indonesia",
+          "2024",
+          "Semifinalist",
+          "Data preprocessing, multi-table joins, feature engineering, and EDA to build an ML model for credit-scoring classification."
+        ]
+      },
+      {
+        "name": "Pekan Raya Statistika (PRS) ASEAN Data Analysis",
+        "fields": [
+          "Pekan Raya Statistika (PRS) ASEAN Data Analysis",
+          "HM Statistika, ITS",
+          "2023",
+          "Top 15 · Semifinalist",
+          "Preprocessing, visualization, and a LightGBM classifier predicting network-attack type, reaching a 99.58% F1-score."
+        ]
+      },
+      {
+        "name": "Satria Data Big Data Challenge 2023",
+        "fields": [
+          "Satria Data Big Data Challenge 2023",
+          "BPTI Kemendikbud-Ristek",
+          "2023",
+          "Finalist",
+          "A TrOCR model for licence-plate recognition in the preliminary round; in the finals, a Siamese BERT to detect disharmony in capital & taxation laws."
+        ]
+      },
+      {
+        "name": "Joints Data Mining Competition",
+        "fields": [
+          "Joints Data Mining Competition",
+          "HIMAKOM, UGM",
+          "2023",
+          "Finalist",
+          "Damage-grade classification for earthquakes and image classification for early fire detection using deep learning."
+        ]
+      },
+      {
+        "name": "Satria Data Big Data Challenge 2022",
+        "fields": [
+          "Satria Data Big Data Challenge 2022",
+          "BPTI Kemendikbud-Ristek",
+          "2022",
+          "Finalist",
+          "Analysis of patient-return status for BPJS Health participants and public-opinion analysis of BPJS services on Twitter using IndoBERT and BERTopic."
+        ]
+      }
     ]
   },
   "projects": [

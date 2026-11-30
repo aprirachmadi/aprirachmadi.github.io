@@ -94,6 +94,46 @@ if (require.main === module) {
       else pos = i;
     }
   }
+  let lp = -1;
+  for (const label of inv.order.labels) {
+    const i = text.indexOf(label, lp + 1);
+    if (i < 0) fail("section labels", `${JSON.stringify(label)} not found after the previous label`);
+    else lp = i;
+  }
+
+  // Per-entry coupling: each field of an award / job must sit inside that entry's own window.
+  // Window = from the entry start to the next entry start, or to the nearest other-section heading.
+  const headings = Object.entries(inv.order.headings);
+  for (const group of ["experience", "awards"]) {
+    const starts = [];
+    let from = -1;
+    for (const rec of inv.entries[group]) {
+      let i = text.indexOf(rec.name, from + 1);
+      if (i < 0) { starts.push(-1); continue; }
+      from = i;
+      if (group === "experience") {
+        // the role is written just before the organisation; pull the start back to it
+        const role = rec.fields[0];
+        const j = text.lastIndexOf(role, i);
+        if (j >= 0 && i - j < 300) i = j;
+      }
+      starts.push(i);
+    }
+    inv.entries[group].forEach((rec, k) => {
+      if (starts[k] < 0) return; // name missing: already reported by the order check
+      let end = text.length;
+      const next = starts.slice(k + 1).find((x) => x > starts[k]);
+      if (next !== undefined) end = next;
+      for (const [sec, h] of headings) {
+        if (sec === group) continue;
+        const hi = text.indexOf(h, starts[k] + 1);
+        if (hi >= 0 && hi < end) end = hi;
+      }
+      const win = text.slice(starts[k], end);
+      for (const f of rec.fields) if (!win.includes(f)) fail(`${group} entry`, `${rec.name}: ${JSON.stringify(f)} not inside its entry`);
+    });
+  }
+
   if (raw.includes("Dwi")) fail("name", 'the string "Dwi" still appears in index.html');
 
   if (failures.length) {
