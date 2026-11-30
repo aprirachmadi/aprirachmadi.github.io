@@ -8,6 +8,27 @@ overview, a filterable single-column projects list with inline expandable detail
 (accordion), a work-experience and awards timeline, and a contact section, in a
 refined academic editorial theme (warm neutral base, indigo/cyan accents).
 
+## Design style
+
+**Acid graphics / technical futurism, with a Swiss-style layout.**
+The house name for this design system is **Evidence Edition**. The portfolio
+reads as an exhibit index: every project is a numbered exhibit that carries its
+own evidence (metrics). The slide deck built from it is the **Site Edition**.
+
+- **Palette:** off-white paper base (`#f4f5f1`), navy ink (`#17263c`), violet
+  (`#5344b2`) and acid-lime (`#a6cb31`) accents, soft aqua/rose glows.
+- **Type:** Space Grotesk for display and body; DM Mono for small uppercase,
+  wide-tracked labels.
+- **Graphics:** orbital rings, dashed circles, ✦ glyphs, a particle field, and
+  pastel iridescent gradients.
+- **Geometry:** sharp 2px or square corners and thin hairline borders.
+
+What it is not:
+
+- **Not neo-brutalism.** There are no thick black borders or hard offset shadows.
+- **Not true Y2K.** It has only a light iridescent, futuristic touch, with no chrome or bubbles.
+- **Not pure Swiss design.** It borrows the grid, clean sans-serif type and white space, but adds decoration.
+
 ## Tech stack
 
 - **HTML / CSS / vanilla JS** — zero dependencies, no bundler.
