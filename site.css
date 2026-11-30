@@ -356,6 +356,7 @@ html.js .job__bullets li:nth-child(5) { transition-delay: 0.32s; }
 .hero__socials a:hover { color: var(--fg); border-color: rgba(143, 227, 214, 0.6); background: rgba(143, 227, 214, 0.08); transform: translateY(-2px); }
 .hero__socials svg { width: 17px; height: 17px; fill: currentColor; }
 .hero__proof { border-top: 1px solid var(--line); }
+.hero__proof-head { padding: 12px 0; color: var(--mut); }
 .hero__row {
   display: flex;
   justify-content: space-between;
@@ -974,8 +975,6 @@ html.js:not(.reduce-motion) .skill-card {
   letter-spacing: 0.04em;
   color: var(--mut);
 }
-.footer__handle { color: var(--fg); }
-.footer__handle b { font-weight: 400; color: var(--violet); }
 .footer__fig { color: var(--aqua); }
 
 /* ---------------- Mobile (<= 820px) ---------------- */

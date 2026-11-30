@@ -12,6 +12,7 @@ const raw = fs.readFileSync(path.join(root, "index.html"), "utf8").replace(/\r\n
 const defaults = {
   transforms: [
     ["Apri Dwi Rachmadi", "Apri Rachmadi"],
+    ["apri.rachmadi", "Apri Rachmadi"],
     ["Designed & built with retro-futurist intent.", "Designed & built from signal, not noise."],
   ],
   removedApproved: [

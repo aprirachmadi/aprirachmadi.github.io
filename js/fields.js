@@ -71,7 +71,7 @@
         if (p.l > p.m || p.x < 0 || p.x > W || p.y < 0 || p.y > H) P[i] = spawn();
       }
     }
-    function settle() { size(); for (var i = 0; i < 240; i++) step(false); step(true); }
+    function settle() { size(); for (var i = 0; i < 240; i++) step(true); step(true); }
     var rt;
     window.addEventListener("resize", function () {
       clearTimeout(rt);
