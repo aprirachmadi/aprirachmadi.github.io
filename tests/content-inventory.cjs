@@ -59,7 +59,67 @@ function evalProjects() {
   return eval("(" + siteJs.slice(start, end).replace(/;$/, "") + ")");
 }
 
-module.exports = { normalizeHtml, stripDecor, evalProjects };
+// Per-entry coupling: a field must belong to its own award / job, not just appear somewhere.
+// 1. Lookups are bounded to the entry's section: from its heading to the next other-section heading.
+// 2. Each field is assigned by nearest name: any occurrence in the section whose closest entry
+//    name (gap in characters to the name's span) is this entry's name passes. Fields may sit before
+//    or after the name, in any order.
+// 3. Long fields (bullets, descriptions; over 60 chars) also pass when this entry's name is the
+//    closest name BEFORE them. A job's name sits mid-header, so the last bullet of a long entry can be
+//    nearer to the next entry's role line than to its own name.
+// 4. A field that is part of the entry's own name (the year in "Satria Data ... 2024") is covered by the name.
+function entryFailures(text, inv) {
+  const out = [];
+  const headings = Object.entries(inv.order.headings);
+  for (const group of ["experience", "awards"]) {
+    const h = inv.order.headings[group];
+    const hs = text.indexOf(h);
+    if (hs < 0) { out.push(`[${group} entry] section heading ${JSON.stringify(h)} not found`); continue; }
+    let end = text.length;
+    for (const [sec, other] of headings) {
+      if (sec === group) continue;
+      const i = text.indexOf(other, hs + 1);
+      if (i >= 0 && i < end) end = i;
+    }
+    const sec = text.slice(hs, end);
+    const names = [];
+    let from = -1;
+    for (const rec of inv.entries[group]) {
+      const i = sec.indexOf(rec.name, from + 1);
+      if (i >= 0) from = i;
+      names.push(i < 0 ? null : [i, i + rec.name.length]);
+    }
+    const gap = (pos, len, span) => (pos + len <= span[0] ? span[0] - (pos + len) : pos >= span[1] ? pos - span[1] : 0);
+    inv.entries[group].forEach((rec, k) => {
+      if (!names[k]) return; // name missing: reported by the order check
+      for (const f of rec.fields) {
+        if (rec.name.includes(f)) continue;
+        let ok = false;
+        let seen = false;
+        for (let pos = sec.indexOf(f); pos >= 0 && !ok; pos = sec.indexOf(f, pos + 1)) {
+          seen = true;
+          let best = -1;
+          let bestGap = Infinity;
+          names.forEach((sp, j) => {
+            if (!sp) return;
+            const g = gap(pos, f.length, sp);
+            if (g < bestGap) { bestGap = g; best = j; }
+          });
+          ok = best === k;
+          if (!ok && f.length > 60) {
+            let prev = -1;
+            names.forEach((sp, j) => { if (sp && sp[0] <= pos && (prev < 0 || sp[0] > names[prev][0])) prev = j; });
+            ok = prev === k;
+          }
+        }
+        if (!ok) out.push(`[${group} entry] ${rec.name}: ${JSON.stringify(f)} ${seen ? "belongs to a different entry" : "not found in the section"}`);
+      }
+    });
+  }
+  return out;
+}
+
+module.exports = { normalizeHtml, stripDecor, evalProjects, entryFailures };
 
 if (require.main === module) {
   const inv = JSON.parse(fs.readFileSync(path.join(__dirname, "content-inventory.json"), "utf8"));
@@ -101,38 +161,7 @@ if (require.main === module) {
     else lp = i;
   }
 
-  // Per-entry coupling: each field of an award / job must sit inside that entry's own window.
-  // Window = from the entry start to the next entry start, or to the nearest other-section heading.
-  const headings = Object.entries(inv.order.headings);
-  for (const group of ["experience", "awards"]) {
-    const starts = [];
-    let from = -1;
-    for (const rec of inv.entries[group]) {
-      let i = text.indexOf(rec.name, from + 1);
-      if (i < 0) { starts.push(-1); continue; }
-      from = i;
-      if (group === "experience") {
-        // the role is written just before the organisation; pull the start back to it
-        const role = rec.fields[0];
-        const j = text.lastIndexOf(role, i);
-        if (j >= 0 && i - j < 300) i = j;
-      }
-      starts.push(i);
-    }
-    inv.entries[group].forEach((rec, k) => {
-      if (starts[k] < 0) return; // name missing: already reported by the order check
-      let end = text.length;
-      const next = starts.slice(k + 1).find((x) => x > starts[k]);
-      if (next !== undefined) end = next;
-      for (const [sec, h] of headings) {
-        if (sec === group) continue;
-        const hi = text.indexOf(h, starts[k] + 1);
-        if (hi >= 0 && hi < end) end = hi;
-      }
-      const win = text.slice(starts[k], end);
-      for (const f of rec.fields) if (!win.includes(f)) fail(`${group} entry`, `${rec.name}: ${JSON.stringify(f)} not inside its entry`);
-    });
-  }
+  for (const m of entryFailures(text, inv)) failures.push(m);
 
   if (raw.includes("Dwi")) fail("name", 'the string "Dwi" still appears in index.html');
 
