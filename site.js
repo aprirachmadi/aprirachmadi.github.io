@@ -695,6 +695,29 @@ function listBlock(heading, items) {
   return block;
 }
 
+/* ---------------- Copy email ---------------- */
+function initCopyEmail(a) {
+  if (!a) return;
+  const status = document.createElement("span");
+  status.className = "contact__copied";
+  status.setAttribute("aria-live", "polite");
+  a.insertAdjacentElement("afterend", status);
+  let timer;
+  a.addEventListener("click", (e) => {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return; // mailto: works normally
+    e.preventDefault();
+    navigator.clipboard.writeText("rachmadiapri@gmail.com").then(
+      () => {
+        status.textContent = "Copied";
+        clearTimeout(timer);
+        timer = setTimeout(() => { status.textContent = ""; }, 2000);
+      },
+      () => { window.location.href = a.href; }
+    );
+  });
+}
+initCopyEmail(document.querySelector(".contact__email"));
+
 /* ---------------- Contact form (Formspree) ---------------- */
 const form = document.getElementById("contactForm");
 const ok = document.getElementById("formOk");

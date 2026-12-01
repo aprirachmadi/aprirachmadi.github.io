@@ -6,32 +6,35 @@ A single-page portfolio built as a **plain static site** (no framework, no build
 hand-written HTML, CSS, and vanilla JavaScript. It showcases an about/skills
 overview, a filterable single-column projects list with inline expandable details
 (accordion), a work-experience and awards timeline, and a contact section, in a
-acid graphics / technical futurism theme (see [Design style](#design-style)).
+dark, scroll-driven theme (see [Design style](#design-style)).
 
 ## Design style
 
-**Acid graphics / technical futurism, with a Swiss-style layout.**
-The house name for this design system is **Evidence Edition**. The portfolio
-reads as an exhibit index: every project is a numbered exhibit that carries its
-own evidence (metrics). The slide deck built from it is the **Site Edition**.
+**Signal Edition (working name).** A dark, scroll-driven design where colour
+arrives as light, not paint.
 
-- **Palette:** off-white paper base (`#f4f5f1`), navy ink (`#17263c`), violet
-  (`#5344b2`) and acid-lime (`#a6cb31`) accents, soft aqua/rose glows.
-- **Type:** Space Grotesk for display and body; DM Mono for small uppercase,
-  wide-tracked labels.
-- **Graphics:** orbital rings, dashed circles, ✦ glyphs, a particle field, and
-  pastel iridescent gradients.
-- **Geometry:** sharp 2px or square corners and thin hairline borders.
+- **Base:** near-black (`#07070b`) with layered surfaces; aqua (`#8fe3d6`) and
+  violet (`#b7a6ff`) appear as glow, hairlines and gradient number fills.
+- **Fields:** a Signal streak field behind the hero and a Tokens field at the
+  sign-off in the contact section.
+- **Type:** Space Grotesk for display and body; DM Mono for small labels.
+- **Motion:** text scramble, scroll-fill text, stacking project cards and a
+  velocity-driven marquee, with Lenis smooth scroll. Reduced motion
+  (`prefers-reduced-motion`, or `?motion=reduce`) gives still frames and static
+  layouts; `?motion=nolenis` turns off smooth scroll only.
 
 What it is not:
 
-- **Not neo-brutalism.** There are no thick black borders or hard offset shadows.
-- **Not true Y2K.** It has only a light iridescent, futuristic touch, with no chrome or bubbles.
-- **Not pure Swiss design.** It borrows the grid, clean sans-serif type and white space, but adds decoration.
+- **No paper.** No off-white backgrounds.
+- **No black/white/orange.** The old palette is gone.
+- **No stickers or neon fills.** No neon-filled headlines either.
+- **No loaders.** No percentage counters or progress bars; the tokens opening
+  is the only intro.
 
 ## Tech stack
 
 - **HTML / CSS / vanilla JS** — zero dependencies, no bundler.
+- **Lenis 1.1.13** (smooth scroll, from unpkg; the site works without it).
 - **Google Fonts** (Space Grotesk + DM Mono) loaded via CDN.
 - **Formspree** for the contact form (`site.js` posts to Formspree).
 - Hosted on **GitHub Pages** (served straight from the repo root).
@@ -40,8 +43,11 @@ What it is not:
 
 ```
 index.html          # markup for every section
-site.css            # all styles + responsive breakpoints
-site.js             # project data, filtering, accordion details, scroll reveal, canvas
+site.css            # current styles + responsive breakpoints
+site-legacy.css     # styles for the case-study pages
+site.js             # project data, filtering, accordion details, contact form
+js/                 # canvas fields, tokens opening, scroll motion
+tools/              # og-card.html, source for assets/og-image.png
 assets/             # site icon, CV, project images (assets/project/)
 public/             # legacy favicon / images kept from the previous app
 .nojekyll           # tells GitHub Pages to serve files as-is (skip Jekyll)

@@ -23,6 +23,7 @@ const defaults = {
     "Exhibits 01–16 / verified & on record",
     "© 2026 / reserved for future evidence",
     "folio 03 / 16 exhibits",
+    "View all projects",
   ],
   order: {
     labels: ["01 / Experience", "02 / Awards & Honors", "03 / Projects", "04 / About", "05 / Contact"],

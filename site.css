@@ -959,6 +959,8 @@ html.js:not(.reduce-motion) .skill-card {
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 .contact__email:hover { color: var(--aqua); border-color: rgba(143, 227, 214, 0.6); }
+.contact__copied { display: inline-block; margin-left: 14px; font-family: var(--font-mono); font-size: 13px; color: var(--aqua); vertical-align: middle; }
+.contact__copied:empty { display: none; }
 .contact__socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .contact__socials a {
   padding: 9px 16px;

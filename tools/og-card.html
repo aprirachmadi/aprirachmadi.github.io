@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>OG card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Render: google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=assets/og-image.png "file://$PWD/tools/og-card.html" */
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #07070b; color: #f2f2f6; font-family: "Space Grotesk", sans-serif; }
+  canvas { position: absolute; inset: 0; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,7,11,.88) 0%, rgba(7,7,11,.55) 60%, rgba(7,7,11,.2) 100%); }
+  .card { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; }
+  .label { font-family: "DM Mono", monospace; font-size: 20px; letter-spacing: .08em; color: #8fe3d6; }
+  h1 { margin-top: 22px; font-weight: 500; font-size: 112px; line-height: 1; letter-spacing: -0.05em; }
+  .lede { margin-top: 26px; max-width: 880px; font-weight: 300; font-size: 30px; line-height: 1.35; color: rgba(242,242,246,.78); }
+  .stats { margin-top: auto; display: flex; gap: 56px; }
+  .num { font-weight: 500; font-size: 56px; letter-spacing: -0.04em; background: linear-gradient(90deg, #8fe3d6, #b7a6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cap { margin-top: 4px; font-family: "DM Mono", monospace; font-size: 16px; color: rgba(242,242,246,.55); }
+  .url { position: absolute; right: 72px; bottom: 64px; font-family: "DM Mono", monospace; font-size: 20px; color: rgba(242,242,246,.55); }
+</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="630"></canvas>
+<div class="shade"></div>
+<div class="card">
+  <div class="label">AI Engineer</div>
+  <h1>Apri Rachmadi</h1>
+  <p class="lede">AI engineer shipping agents and the evaluation pipelines that prove they work — LLM-as-a-Judge, RAG, and production ML.</p>
+  <div class="stats">
+    <div><div class="num">84%</div><div class="cap">LLM-judge human alignment</div></div>
+    <div><div class="num">89%</div><div class="cap">multi-judge RAG alignment</div></div>
+    <div><div class="num">79%</div><div class="cap">loan-fraud recall</div></div>
+  </div>
+  <div class="url">aprirachmadi.github.io</div>
+</div>
+<script>
+  // Still Signal-style streak field, fixed seed so the render is repeatable.
+  var seed = 20261201;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  var c = document.getElementById("c"), x = c.getContext("2d"), W = 1200, H = 630;
+  x.fillStyle = "#07070b"; x.fillRect(0, 0, W, H);
+  var ang = function (px, py) {
+    var s = .0021;
+    return Math.sin(px * s + 1.3) * 1.6 + Math.cos(py * s * 1.3 - 0.7) * 1.4 + Math.sin((px + py) * s * .6) * .8;
+  };
+  var cols = ["143,227,214", "183,166,255", "127,184,255"];
+  x.globalCompositeOperation = "lighter"; x.lineCap = "round";
+  for (var i = 0; i < 900; i++) {
+    var px = rnd() * W, py = rnd() * H, len = 40 + rnd() * 160, col = cols[Math.floor(rnd() * 3)], a = .05 + rnd() * .22;
+    x.strokeStyle = "rgba(" + col + "," + a + ")"; x.lineWidth = .6 + rnd() * 1.2;
+    x.beginPath(); x.moveTo(px, py);
+    for (var k = 0; k < len; k += 3) { var t = ang(px, py); px += Math.cos(t) * 3; py += Math.sin(t) * 3; x.lineTo(px, py); }
+    x.stroke();
+  }
+</script>
+</body>
+</html>
