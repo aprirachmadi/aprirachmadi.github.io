@@ -106,6 +106,8 @@
       canvas.width = W * D; canvas.height = H * D;
       x.setTransform(D, 0, 0, D, 0, 0);
       cols = Math.ceil(W / S); rows = Math.ceil(H / S);
+      cells = [];
+      if (cols < 1 || rows < 1) return; // hidden or zero-size canvas: nothing to draw until the next resize
       var m = document.createElement("canvas"); m.width = cols; m.height = rows;
       var q = m.getContext("2d");
       q.fillStyle = "#fff";

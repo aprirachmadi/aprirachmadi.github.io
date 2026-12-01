@@ -12,11 +12,18 @@ if (REDUCED_MOTION) document.documentElement.classList.add("reduce-motion");
 
 /* ---------------- Canvas fields (js/fields.js) ---------------- */
 let signal = null; // handed to motion.js so the opening can restart the field from empty
-if (typeof window.initSignalField === "function") {
-  signal = initSignalField(document.getElementById("signalCanvas"), { reduced: REDUCED_MOTION });
-  signal.start();
-  const tokens = initTokenField(document.getElementById("tokenCanvas"), { reduced: REDUCED_MOTION, host: document.getElementById("contact") });
-  tokens.start();
+// A canvas failure must never stop the rest of this file (motion, projects, form) from running.
+try {
+  if (typeof window.initSignalField === "function") {
+    signal = initSignalField(document.getElementById("signalCanvas"), { reduced: REDUCED_MOTION });
+    signal.start();
+  }
+  if (typeof window.initTokenField === "function") {
+    const tokens = initTokenField(document.getElementById("tokenCanvas"), { reduced: REDUCED_MOTION, host: document.getElementById("contact") });
+    tokens.start();
+  }
+} catch (err) {
+  console.error("Canvas fields failed to start", err);
 }
 
 /* ---------------- Scroll motion (js/motion.js) ----------------
