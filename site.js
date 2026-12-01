@@ -427,160 +427,181 @@ function attachFallback(img, title, phClass) {
 }
 
 /* ---------------- Project rendering ----------------
-   Interim: the old card list renders into #projectIndex until the
-   spotlight / cards / index rendering replaces it. */
-const grid = document.getElementById("projectIndex");
-const filtersEl = document.getElementById("projectFilters");
-const viewAllBtn = document.getElementById("viewAllBtn");
+   #projectSpotlight (PROJECTS[0]), #projectCards (PROJECTS[1..2]), #projectFilters
+   and #projectIndex (all rows, numbered in PROJECTS order). index.html carries a
+   static copy of all of it for crawlers and no-JS readers; this replaces it. */
+function mk(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
 
-let activeFilter = "featured";
-
-function buildFilters() {
-  const cats = [...new Set(PROJECTS.flatMap((p) => p.categories))];
-  const pills = [
-    { key: "featured", label: "Featured" },
-    { key: "all", label: "All" },
-    ...cats.map((c) => ({ key: c, label: CATEGORY_LABELS[c] || c })),
-  ];
-  filtersEl.innerHTML = "";
-  pills.forEach((pill) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "filter-pill" + (pill.key === activeFilter ? " active" : "");
-    btn.textContent = pill.label;
-    btn.dataset.filter = pill.key;
-    btn.addEventListener("click", () => setFilter(pill.key));
-    filtersEl.appendChild(btn);
+function linkButtons(p) {
+  const actions = mk("div", "project__actions");
+  (p.links || []).forEach((link) => {
+    const a = mk("a", "btn", LINK_LABELS[link.type] || link.type);
+    a.href = link.url;
+    if (!link.url.startsWith("projects/")) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    actions.appendChild(a);
   });
+  return actions;
 }
 
-function setFilter(key) {
-  activeFilter = key;
-  filtersEl.querySelectorAll(".filter-pill").forEach((b) => {
-    b.classList.toggle("active", b.dataset.filter === key);
-  });
-  viewAllBtn.textContent = key === "featured" ? "View all projects" : "Show featured only";
-  renderProjects();
+function projectImage(p, cls) {
+  const img = mk("img", cls);
+  img.src = p.image;
+  img.alt = p.title;
+  img.loading = "lazy";
+  attachFallback(img, p.title, cls + " " + cls + "--ph");
+  return img;
 }
 
-function getFilteredProjects() {
-  if (activeFilter === "featured") return PROJECTS.filter((p) => p.featured);
-  if (activeFilter === "all") return PROJECTS;
-  return PROJECTS.filter((p) => p.categories.includes(activeFilter));
+function tagRow(p) {
+  const top = mk("div", "pcard__top");
+  top.appendChild(mk("span", "project__tag", CATEGORY_LABELS[p.categories[0]] || p.categories[0]));
+  if (p.year) top.appendChild(mk("span", "project__year", p.year));
+  return top;
 }
 
-function renderProjects() {
-  const list = getFilteredProjects();
-  grid.innerHTML = "";
-  if (!list.length) {
-    const empty = document.createElement("p");
-    empty.className = "projects-empty";
-    empty.textContent = "No projects in this category yet.";
-    grid.appendChild(empty);
-    return;
-  }
-  list.forEach((p) => grid.appendChild(buildCard(p)));
+function renderSpotlight(p) {
+  const art = mk("article", "pspot rv");
+  art.dataset.id = p.id;
+  const media = mk("div", "pspot__media");
+  if (p.image) media.appendChild(projectImage(p, "pspot__img"));
+  if (p.metric) media.appendChild(mk("p", "pspot__metric", p.metric));
+  art.appendChild(media);
+  const body = mk("div", "pspot__body");
+  body.appendChild(tagRow(p));
+  body.appendChild(mk("h3", "pspot__title", p.title));
+  if (p.sub) body.appendChild(mk("p", "project__sub", p.sub));
+  body.appendChild(mk("p", "pspot__desc", p.description));
+  body.appendChild(linkButtons(p));
+  art.appendChild(body);
+  return art;
 }
 
-function buildCard(p) {
-  const card = document.createElement("article");
-  card.className = "project";
+function renderCard(p) {
+  const art = mk("article", "pcard rv");
+  art.dataset.id = p.id;
+  const media = mk("div", "pcard__media");
+  if (p.image) media.appendChild(projectImage(p, "pcard__img"));
+  art.appendChild(media);
+  art.appendChild(tagRow(p));
+  art.appendChild(mk("h3", "pcard__title", p.title));
+  if (p.metric) art.appendChild(mk("p", "pcard__metric", p.metric));
+  art.appendChild(mk("p", "pcard__desc", p.description));
+  art.appendChild(linkButtons(p));
+  return art;
+}
 
-  const top = document.createElement("div");
-  top.className = "project__top";
-  const tag = document.createElement("span");
-  tag.className = "project__tag";
-  tag.textContent = CATEGORY_LABELS[p.categories[0]] || p.categories[0];
-  top.appendChild(tag);
-  if (p.year) {
-    const year = document.createElement("span");
-    year.className = "project__year";
-    year.textContent = p.year;
-    top.appendChild(year);
-  }
-  if (p.metric) {
-    const metric = document.createElement("span");
-    metric.className = "project__metric";
-    metric.textContent = p.metric;
-    top.appendChild(metric);
-  }
-  card.appendChild(top);
+function renderIndexRow(p, n) {
+  const row = mk("article", "prow");
+  row.dataset.id = p.id;
+  row.dataset.categories = p.categories.join("|");
+  if (p.featured) row.dataset.featured = "true";
 
-  const h3 = document.createElement("h3");
-  h3.className = "project__title";
-  const toggle = document.createElement("button");
+  const toggle = mk("button", "prow__toggle");
   toggle.type = "button";
-  toggle.className = "project__toggle";
   toggle.id = "pt-" + p.id;
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", "pd-" + p.id);
-  const titleText = document.createElement("span");
-  titleText.className = "project__title-text";
-  titleText.textContent = p.title;
-  toggle.appendChild(titleText);
+  toggle.appendChild(mk("span", "prow__n", String(n).padStart(2, "0")));
+  toggle.appendChild(mk("span", "prow__title", p.title));
+  toggle.appendChild(mk("span", "prow__cat", CATEGORY_LABELS[p.categories[0]] || p.categories[0]));
+  toggle.appendChild(mk("span", "prow__year", p.year || ""));
+  toggle.appendChild(mk("span", "prow__metric", p.metric || ""));
+  if (p.featured) toggle.appendChild(mk("span", "prow__feat", "Featured"));
   toggle.insertAdjacentHTML(
     "beforeend",
-    '<svg class="project__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    '<svg class="prow__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   );
-  h3.appendChild(toggle);
-  card.appendChild(h3);
-
-  if (p.sub) {
-    const sub = document.createElement("p");
-    sub.className = "project__sub";
-    sub.textContent = p.sub;
-    card.appendChild(sub);
-  }
-
-  const desc = document.createElement("p");
-  desc.className = "project__desc";
-  desc.textContent = p.description;
-  card.appendChild(desc);
-
-  if (p.feats && p.feats.length) {
-    const ul = document.createElement("ul");
-    ul.className = "project__feats";
-    p.feats.slice(0, 3).forEach((f) => {
-      const li = document.createElement("li");
-      li.textContent = f;
-      ul.appendChild(li);
-    });
-    card.appendChild(ul);
-  }
-
-  const techWrap = document.createElement("div");
-  techWrap.className = "project__tech";
-  p.tech.forEach((t) => {
-    const span = document.createElement("span");
-    span.textContent = t;
-    techWrap.appendChild(span);
-  });
-  card.appendChild(techWrap);
-
-  card.appendChild(buildDetail(p, toggle.id));
+  row.appendChild(toggle);
+  row.appendChild(buildDetail(p, toggle.id));
 
   toggle.addEventListener("click", () => {
-    const opening = !card.classList.contains("open");
-    if (opening) {
-      document.querySelectorAll(".project.open").forEach((c) => {
-        if (c !== card) setOpen(c, false);
-      });
-    }
-    setOpen(card, opening);
+    const opening = !row.classList.contains("open");
+    if (opening) document.querySelectorAll(".prow.open").forEach((r) => r !== row && setOpen(r, false));
+    setOpen(row, opening);
   });
-  card.addEventListener("click", (e) => {
-    if (e.target.closest("a, button")) return;
-    if (window.getSelection().toString()) return;
-    toggle.click();
-  });
-  return card;
+  return row;
 }
 
-function setOpen(card, open) {
-  card.classList.toggle("open", open);
-  card.querySelector(".project__toggle").setAttribute("aria-expanded", String(open));
-  card.querySelector(".project__detail").inert = !open;
+function setOpen(row, open) {
+  row.classList.toggle("open", open);
+  row.querySelector(".prow__toggle").setAttribute("aria-expanded", String(open));
+  row.querySelector(".project__detail").inert = !open;
 }
+
+/* Filters touch only #projectIndex rows; numbering stays that of PROJECTS. */
+let indexFilter = "all";
+function setIndexFilter(key) {
+  indexFilter = key;
+  document.querySelectorAll("#projectFilters .filter-pill").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.filter === key));
+    b.classList.toggle("active", b.dataset.filter === key);
+  });
+  document.querySelectorAll("#projectIndex .prow").forEach((row) => {
+    const show = key === "all" || (key === "featured" ? !!row.dataset.featured : row.dataset.categories.split("|").includes(key));
+    row.hidden = !show;
+    if (!show && row.classList.contains("open")) setOpen(row, false);
+  });
+}
+
+function buildFilters(el) {
+  const cats = [...new Set(PROJECTS.flatMap((p) => p.categories))];
+  [{ key: "featured", label: "Featured" }, { key: "all", label: "All" }, ...cats.map((c) => ({ key: c, label: CATEGORY_LABELS[c] || c }))].forEach((pill) => {
+    const btn = mk("button", "filter-pill", pill.label);
+    btn.type = "button";
+    btn.dataset.filter = pill.key;
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", () => setIndexFilter(pill.key));
+    el.appendChild(btn);
+  });
+}
+
+/* Desktop only: hovering a row floats its image beside the pointer. */
+function initRowPreview(index) {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const box = mk("div", "prow-preview");
+  box.setAttribute("aria-hidden", "true");
+  const img = mk("img");
+  img.alt = "";
+  img.addEventListener("error", () => box.classList.remove("on"));
+  box.appendChild(img);
+  document.body.appendChild(box);
+  const byId = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
+  index.addEventListener("mouseover", (e) => {
+    const row = e.target.closest(".prow");
+    const p = row && byId[row.dataset.id];
+    if (!p || !p.image || e.target.closest(".project__detail")) return box.classList.remove("on");
+    if (img.getAttribute("src") !== p.image) img.src = p.image;
+    box.classList.add("on");
+  });
+  index.addEventListener("mouseleave", () => box.classList.remove("on"));
+  index.addEventListener("mousemove", (e) => {
+    box.style.transform = `translate(${Math.min(e.clientX + 24, window.innerWidth - 340)}px, ${Math.max(e.clientY - 90, 8)}px)`;
+  });
+}
+
+(function () {
+  const spot = document.getElementById("projectSpotlight");
+  const cards = document.getElementById("projectCards");
+  const filters = document.getElementById("projectFilters");
+  const index = document.getElementById("projectIndex");
+  if (!spot || !cards || !filters || !index) return;
+  [spot, cards, filters, index].forEach((e) => (e.innerHTML = ""));
+  spot.appendChild(renderSpotlight(PROJECTS[0]));
+  PROJECTS.slice(1, 3).forEach((p) => cards.appendChild(renderCard(p)));
+  buildFilters(filters);
+  PROJECTS.forEach((p, i) => index.appendChild(renderIndexRow(p, i + 1)));
+  setIndexFilter("all");
+  initRowPreview(index);
+  if (typeof window.revealAll === "function") revealAll(); // motion.js already ran; reveal what is in view now
+})();
 
 function buildDetail(p, labelledBy) {
   const detail = document.createElement("div");
@@ -596,15 +617,9 @@ function buildDetail(p, labelledBy) {
   grid.className = "project__detail-grid";
 
   const main = document.createElement("div");
-  if (p.image) {
-    const img = document.createElement("img");
-    img.className = "project__img";
-    img.src = p.image;
-    img.alt = p.title;
-    img.loading = "lazy";
-    attachFallback(img, p.title, "project__img project__img--ph");
-    main.appendChild(img);
-  }
+  if (p.image) main.appendChild(projectImage(p, "project__img"));
+  if (p.sub) main.appendChild(mk("p", "project__sub", p.sub));
+  main.appendChild(mk("p", "project__lede", p.description));
   const ovH = document.createElement("h4");
   ovH.textContent = "Project Overview";
   main.appendChild(ovH);
@@ -634,25 +649,17 @@ function buildDetail(p, labelledBy) {
     });
     main.appendChild(meta);
   }
+  const feats = listBlock("Features", p.feats);
+  if (feats) main.appendChild(feats);
+  if (p.tech && p.tech.length) {
+    const tech = mk("div", "project__tech");
+    p.tech.forEach((t) => tech.appendChild(mk("span", "", t)));
+    main.appendChild(tech);
+  }
   grid.appendChild(main);
 
   const side = document.createElement("div");
-  if (p.links && p.links.length) {
-    const actions = document.createElement("div");
-    actions.className = "project__actions";
-    p.links.forEach((link) => {
-      const a = document.createElement("a");
-      a.className = "btn";
-      a.href = link.url;
-      if (!link.url.startsWith("projects/")) {
-        a.target = "_blank";
-        a.rel = "noopener";
-      }
-      a.textContent = LINK_LABELS[link.type] || link.type;
-      actions.appendChild(a);
-    });
-    side.appendChild(actions);
-  }
+  if (p.links && p.links.length) side.appendChild(linkButtons(p));
   [
     listBlock("Outcomes & Impact", p.outcomes),
     listBlock("Challenges", p.challenges),
@@ -687,13 +694,6 @@ function listBlock(heading, items) {
   block.appendChild(ul);
   return block;
 }
-
-viewAllBtn.addEventListener("click", () => {
-  setFilter(activeFilter === "featured" ? "all" : "featured");
-});
-
-buildFilters();
-renderProjects();
 
 /* ---------------- Contact form (Formspree) ---------------- */
 const form = document.getElementById("contactForm");

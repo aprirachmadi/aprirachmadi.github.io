@@ -1,5 +1,6 @@
-// Checks that the static project cards in index.html match PROJECTS in site.js.
-// The static cards are what crawlers, link previews, and no-JS readers see.
+// Checks that the static projects block in index.html matches PROJECTS in site.js.
+// The static block (spotlight, two cards, 16 index rows with open details) is what
+// crawlers, link previews and no-JS readers see; site.js replaces it on load.
 //   node tests/static-projects-sync.cjs          # check, exit 1 on drift
 //   node tests/static-projects-sync.cjs --write  # regenerate the static block
 const fs = require("fs");
@@ -25,40 +26,110 @@ const LINK_LABELS = grab("LINK_LABELS", "\n}");
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const I = "          ";
+const clean = (arr) => (arr || []).map((s) => (s || "").trim()).filter(Boolean);
+const cat = (p) => esc(CATEGORY_LABELS[p.categories[0]] || p.categories[0]);
+const I = "        ";
 
-function card(p) {
-  const top = [`<span class="project__tag">${esc(CATEGORY_LABELS[p.categories[0]] || p.categories[0])}</span>`];
-  if (p.year) top.push(`<span class="project__year">${esc(p.year)}</span>`);
-  if (p.metric) top.push(`<span class="project__metric">${esc(p.metric)}</span>`);
-  const links = (p.links || []).map((l) => {
+// Mirrors linkButtons() in site.js
+function links(p) {
+  const a = (p.links || []).map((l) => {
     const ext = l.url.startsWith("projects/") ? "" : ' target="_blank" rel="noopener"';
     return `<a class="btn" href="${esc(l.url)}"${ext}>${esc(LINK_LABELS[l.type] || l.type)}</a>`;
   });
-  return [
-    `${I}<article class="project project--static reveal">`,
-    `${I}  <div class="project__top">${top.join("")}</div>`,
-    `${I}  <h3 class="project__title">${esc(p.title)}</h3>`,
-    `${I}  <p class="project__desc">${esc(p.description)}</p>`,
-    links.length ? `${I}  <div class="project__actions">${links.join("")}</div>` : null,
-    `${I}</article>`,
-  ].filter(Boolean).join("\n");
+  return `<div class="project__actions">${a.join("")}</div>`;
+}
+const img = (p, cls) => `<img class="${cls}" src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">`;
+const tagRow = (p) =>
+  `<div class="pcard__top"><span class="project__tag">${cat(p)}</span>${p.year ? `<span class="project__year">${esc(p.year)}</span>` : ""}</div>`;
+
+function block(heading, items) {
+  const c = clean(items);
+  if (!c.length) return "";
+  return `<div class="project__block"><h4>${heading}</h4><ul>${c.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`;
 }
 
-const expected = PROJECTS.map(card).join("\n") + "\n";
-const startMarker = "Keep in sync: node tests/static-projects-sync.cjs -->\n";
+// Mirrors buildDetail() in site.js, rendered open (no inert)
+function detail(p) {
+  const meta = [["Role", p.role], ["Team", p.team], ["Dataset", p.dataset], ["Methods", p.methods]].filter(([, v]) => v);
+  const main = [
+    p.image ? img(p, "project__img") : "",
+    p.sub ? `<p class="project__sub">${esc(p.sub)}</p>` : "",
+    `<p class="project__lede">${esc(p.description)}</p>`,
+    `<h4>Project Overview</h4>`,
+    `<p class="project__detail-desc">${esc(p.longDescription || p.description)}</p>`,
+    meta.length
+      ? `<dl class="project__meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`
+      : "",
+    block("Features", p.feats),
+    (p.tech || []).length ? `<div class="project__tech">${p.tech.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : "",
+  ].join("");
+  const side = [
+    (p.links || []).length ? links(p) : "",
+    block("Outcomes &amp; Impact", p.outcomes),
+    block("Challenges", p.challenges),
+    block("Results", p.results),
+  ].join("");
+  return `<div class="project__detail" id="pd-${p.id}" role="region" aria-labelledby="pt-${p.id}"><div class="project__detail-clip"><div class="project__detail-grid"><div>${main}</div><div>${side}</div></div></div></div>`;
+}
+
+function spotlight(p) {
+  return [
+    `${I}<div class="proj-spotlight" id="projectSpotlight">`,
+    `${I}  <article class="pspot rv" data-id="${p.id}">`,
+    `${I}    <div class="pspot__media">${p.image ? img(p, "pspot__img") : ""}${p.metric ? `<p class="pspot__metric">${esc(p.metric)}</p>` : ""}</div>`,
+    `${I}    <div class="pspot__body">${tagRow(p)}<h3 class="pspot__title">${esc(p.title)}</h3>${p.sub ? `<p class="project__sub">${esc(p.sub)}</p>` : ""}<p class="pspot__desc">${esc(p.description)}</p>${links(p)}</div>`,
+    `${I}  </article>`,
+    `${I}</div>`,
+  ].join("\n");
+}
+
+function card(p) {
+  return `${I}  <article class="pcard rv" data-id="${p.id}"><div class="pcard__media">${p.image ? img(p, "pcard__img") : ""}</div>${tagRow(p)}<h3 class="pcard__title">${esc(p.title)}</h3>${p.metric ? `<p class="pcard__metric">${esc(p.metric)}</p>` : ""}<p class="pcard__desc">${esc(p.description)}</p>${links(p)}</article>`;
+}
+
+function row(p, i) {
+  const n = String(i + 1).padStart(2, "0");
+  return [
+    `${I}  <article class="prow" data-id="${p.id}" data-categories="${esc(p.categories.join("|"))}"${p.featured ? ' data-featured="true"' : ""}>`,
+    `${I}    <div class="prow__toggle" id="pt-${p.id}"><span class="prow__n">${n}</span><span class="prow__title">${esc(p.title)}</span><span class="prow__cat">${cat(p)}</span><span class="prow__year">${esc(p.year || "")}</span><span class="prow__metric">${esc(p.metric || "")}</span>${p.featured ? '<span class="prow__feat">Featured</span>' : ""}</div>`,
+    `${I}    ${detail(p)}`,
+    `${I}  </article>`,
+  ].join("\n");
+}
+
+const expected = [
+  spotlight(PROJECTS[0]),
+  `${I}<div class="proj-cards" id="projectCards">`,
+  PROJECTS.slice(1, 3).map(card).join("\n"),
+  `${I}</div>`,
+  `${I}<div class="proj-filters" id="projectFilters"><span class="label">View all projects</span></div>`,
+  `${I}<div class="projects" id="projectIndex">`,
+  PROJECTS.map(row).join("\n"),
+  `${I}</div>`,
+].join("\n") + "\n";
+
+const startMarker = "<!-- PROJECTS:STATIC:START -->\n";
+const endMarker = "        <!-- PROJECTS:STATIC:END -->";
 const start = indexHtml.indexOf(startMarker) + startMarker.length;
-const end = indexHtml.indexOf("        </div>\n", start);
-if (start < startMarker.length || end < 0) throw new Error("Static project block not found in index.html");
+const end = indexHtml.indexOf(endMarker);
+if (start < startMarker.length || end < 0) throw new Error("PROJECTS:STATIC markers not found in index.html");
 
 if (process.argv.includes("--write")) {
   const out = indexHtml.slice(0, start) + expected + indexHtml.slice(end);
   fs.writeFileSync(indexPath, crlf ? out.replace(/\n/g, "\r\n") : out);
-  console.log(`Wrote ${PROJECTS.length} static project cards to index.html`);
-} else if (indexHtml.slice(start, end) !== expected) {
-  console.error("Static project cards in index.html are out of sync with PROJECTS in site.js.");
-  console.error("Run: node tests/static-projects-sync.cjs --write");
-  process.exit(1);
-} else {
-  console.log(`OK: ${PROJECTS.length} static project cards match PROJECTS`);
+  console.log(`Wrote static projects block (${PROJECTS.length} rows) to index.html`);
+  process.exit(0);
 }
+
+const actual = indexHtml.slice(start, end);
+const fail = (m) => { console.error(m); process.exit(1); };
+if (actual !== expected) {
+  console.error("Static projects block in index.html is out of sync with PROJECTS in site.js.");
+  fail("Run: node tests/static-projects-sync.cjs --write");
+}
+const ids = [...actual.matchAll(/<article class="prow" data-id="([^"]+)"/g)].map((m) => m[1]);
+if (ids.length !== 16 || ids.join() !== PROJECTS.map((p) => p.id).join()) fail("Static rows are not the 16 PROJECTS ids in order");
+if (ids[0] !== "tilik-agent") fail("First static row is not tilik-agent");
+if (!actual.includes('<article class="pspot rv" data-id="tilik-agent">')) fail("Spotlight is not tilik-agent");
+if (/inert/.test(actual)) fail("Static details must be open (no inert)");
+console.log(`OK: static projects block matches PROJECTS (${ids.length} rows, spotlight tilik-agent)`);
