@@ -174,9 +174,9 @@ function rollIn(el) {
       let done = true;
       el.textContent = chars.map((c, i) => {
         if (!/\d/.test(c)) return c;
-        if (dt >= 320 + i * 140) return c;
+        if (dt >= 700 + i * 220) return c;
         done = false;
-        return String((Math.floor(dt / 38) + i * 7 + Number(c)) % 10);
+        return String((Math.floor(dt / 55) + i * 7 + Number(c)) % 10);
       }).join("");
       if (done) { el.textContent = final; resolve(); } else requestAnimationFrame(step);
     };
@@ -214,27 +214,29 @@ function runHeroIntro(opts) {
   }
   if (nameEl && o.scrambleName) scrambleTo(nameEl, nameEl.getAttribute("aria-label") || "Apri Rachmadi", { speed: 2, delay: 150 });
 
-  // One easing family (CSS --ease-x), overlapped; everything settles about 1.5s after the name.
-  const at = (ms, fn) => setTimeout(fn, ms);
+  // The supporting cast starts once the name has landed, so each element gets its own moment.
+  // One easing family (CSS --ease-x); decode, mask and digit roll carry the motion, not fades.
+  const D = o.scrambleName ? 700 : 550;
+  const at = (ms, fn) => setTimeout(fn, ms + D);
   const q = (sel) => [...hero.querySelectorAll(sel)];
   const rows = q(".hero__row");
   rows.forEach((r) => r.classList.add("is-wait")); // key labels wait for their number
-  const label = (el, ms) => el && at(ms, () => { el.classList.add("on"); decodeIn(el); });
+  const label = (el, ms) => el && at(ms, () => { el.classList.add("on"); decodeIn(el, 2.6); });
 
   label(hero.querySelector(".hero__eyebrow"), 120);
   const status = hero.querySelector(".hero__status");
   if (status) at(220, () => {
     status.classList.add("on");
-    decodeIn(status).then(() => { const d = status.querySelector(".dot"); if (d) d.classList.add("ping"); });
+    decodeIn(status, 2.6).then(() => { const d = status.querySelector(".dot"); if (d) d.classList.add("ping"); });
   });
   if (lede) at(260, () => lede.classList.add("on"));
   label(hero.querySelector(".hero__proof-head"), 380);
-  rows.forEach((row, i) => at(480 + i * 110, () => {
+  rows.forEach((row, i) => at(520 + i * 160, () => {
     row.classList.add("on");
     const num = row.querySelector("[data-count]");
     (num ? rollIn(num) : Promise.resolve()).then(() => {
       row.classList.remove("is-wait");
-      decodeIn(row.querySelector(".hero__key"), 1);
+      decodeIn(row.querySelector(".hero__key"), 1.6);
     });
   }));
   q(".hero__cta").forEach((el) => at(600, () => el.classList.add("on")));
