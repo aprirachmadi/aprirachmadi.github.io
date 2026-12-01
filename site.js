@@ -459,11 +459,23 @@ const LINK_LABELS = {
   demo: "Live Demo",
 };
 
-/* ---------------- Scroll-spy (active nav tracking) ---------------- */
+/* ---------------- Scroll-spy (active nav tracking + "02 / 06" progress) ---------------- */
 (function () {
   const sections = document.querySelectorAll("section[id]");
   const navLinks = document.querySelectorAll(".nav__links a");
   if (!sections.length || !navLinks.length) return;
+  const brand = document.querySelector(".nav__brand");
+  const prog = document.createElement("span");
+  prog.className = "nav__prog";
+  prog.setAttribute("aria-hidden", "true"); // the active nav link already carries this for everyone
+  if (brand) brand.insertAdjacentElement("afterend", prog);
+  const pad = (n) => String(n).padStart(2, "0");
+  function setProgress(id) {
+    const i = [...navLinks].findIndex((l) => l.getAttribute("href") === "#" + id);
+    if (i < 0) { prog.classList.remove("on"); return; } // the hero has no number
+    prog.innerHTML = "<b>" + pad(i + 1) + "</b><span> / " + pad(navLinks.length) + "</span>";
+    prog.classList.add("on");
+  }
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -473,6 +485,7 @@ const LINK_LABELS = {
           navLinks.forEach((link) => {
             link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
           });
+          setProgress(id);
         }
       });
     },

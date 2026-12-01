@@ -214,6 +214,19 @@ b, strong { font-weight: 500; }
   padding: 14px var(--gutter);
 }
 .nav__brand { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.nav__prog {
+  padding-left: 14px;
+  border-left: 1px solid var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: var(--mut);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-x);
+}
+.nav__prog.on { opacity: 1; }
+.nav__prog b { font-weight: 400; color: var(--fg); }
 .nav__links { display: flex; gap: clamp(18px, 2.2vw, 32px); margin-inline: auto; }
 .nav__links a {
   position: relative;
@@ -1329,6 +1342,8 @@ html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacit
 }
 
 @media (max-width: 560px) {
+  .nav__prog { padding-left: 10px; }
+  .nav__prog span { display: none; } /* just the current number where the bar is narrow */
   .si { --si-dot: 6px; --si-gap: 3px; }
   .si__strip { column-gap: 22px; }
   .si__strip b { display: block; margin: 0 0 8px; font-size: 40px; }
