@@ -835,68 +835,254 @@ html.js:not(.reduce-motion) .statement__pin {
   padding-block: calc(var(--nav-h) / 2) 0;
 }
 
-/* ---------------- About: stacking skill cards ---------------- */
-.stack {
-  display: grid;
-  gap: 20px;
-  padding-top: clamp(24px, 4vh, 48px);
+/* ---------------- Skills: stack index ----------------
+   One table, laid out as a spec sheet on a nested subgrid:
+   [domain] [tool] [count] [dot matrix: one cell per project, PROJECTS order] [project links].
+   Hidden/initial states are scoped under html.js:not(.reduce-motion). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.si {
+  --si-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --si-dot: 8px;
+  --si-gap: 6px;
+  --si-gutter: clamp(16px, 2vw, 32px);
   padding-bottom: clamp(48px, 8vh, 96px);
 }
-.skill-card {
-  --glow: var(--violet);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 30px;
-  min-height: clamp(240px, 36vh, 400px);
-  padding: clamp(24px, 3vw, 44px);
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(160deg, var(--surface-3), var(--surface-1));
-  transform-origin: 50% 0;
+
+/* header strip: counts computed from the data */
+.si__strip {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(28px, 5vw, 88px);
+  align-items: baseline;
+  padding: clamp(28px, 4vh, 44px) 0 clamp(24px, 3.4vh, 36px) calc(var(--col) + var(--si-gutter));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mut);
 }
-.skill-card::before {
+.si__strip b {
+  display: inline-block;
+  margin-right: 0.45em;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(44px, 5.4vw, 88px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: none;
+  vertical-align: -0.06em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* the grid: table > thead/tbody > tr > td all share one column track list */
+.si__table {
+  display: grid;
+  grid-template-columns:
+    [dom] var(--col)
+    [tool] minmax(10rem, 0.8fr)
+    [count] 2.75rem
+    [dots] calc(var(--n) * var(--si-dot) + (var(--n) - 1) * var(--si-gap))
+    [links] minmax(12rem, 1.2fr);
+  column-gap: var(--si-gutter);
+  border-collapse: collapse;
+  width: 100%;
+}
+.si__table thead, .si__table tbody, .si__table tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.si__table th, .si__table td { display: block; text-align: left; font-weight: inherit; }
+
+.si__cols { padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
+.si__cols th { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); }
+.si__c-cat { grid-column: dom; grid-row: 1; }
+.si__c-tool { grid-column: tool; grid-row: 1; }
+.si__table .si__c-used { grid-column: count / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; }
+.si__c-label { grid-column: 1; white-space: nowrap; }
+.si__legend { grid-column: 2; display: flex; justify-content: space-between; font-style: normal; color: var(--dim); }
+.si__legend i { font-style: normal; color: rgba(242, 242, 246, 0.32); }
+
+/* domain groups: the left column carries a sticky, faint index numeral */
+.si__group { position: relative; border-bottom: 1px solid var(--line); }
+.si__table .si__ghead { grid-column: dom; grid-row: 1 / span var(--rows); display: block; }
+.si__ghead th { height: 100%; }
+.si__gin {
+  position: sticky;
+  top: calc(var(--nav-h) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(18px, 2.2vw, 26px) 0 28px;
+}
+.si__gnum {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(56px, 7vw, 124px);
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 242, 246, 0.16);
+  background: linear-gradient(160deg, rgba(143, 227, 214, 0.16), rgba(183, 166, 255, 0.05) 60%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  transition: -webkit-text-stroke-color 0.4s ease;
+}
+.si__group:hover .si__gnum { -webkit-text-stroke-color: rgba(183, 166, 255, 0.4); }
+.si__gname { font-family: var(--font-mono); font-size: 11px; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aqua); }
+.si__gmeta { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); }
+
+/* tool rows */
+.si__table .si__row {
+  grid-column: tool / -1;
+  position: relative;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.si__group .si__row:last-child { border-bottom: 0; }
+.si__row::after { /* light sweep along the hairline on hover */
   content: "";
   position: absolute;
-  z-index: -1;
-  right: -12%;
-  bottom: -30%;
-  width: 44%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--glow);
-  filter: blur(80px);
-  opacity: 0.26;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--aqua) 40%, var(--violet) 60%, transparent) no-repeat;
+  background-size: 45% 100%;
+  background-position: -60% 0;
+  opacity: 0;
 }
-.skill-card__head { display: flex; flex-direction: column; }
-.skill-card__idx { color: var(--mut); }
-.skill-card__title {
-  margin-top: 14px;
-  font-weight: 400;
-  font-size: clamp(34px, 5vw, 76px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+.si__row:hover::after { opacity: 1; animation: si-sweep 0.9s var(--si-ease) forwards; }
+@keyframes si-sweep { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+
+.si__tool {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(12px, 1.25vw, 18px);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(22px, 2.15vw, 36px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  transition: transform 0.5s var(--si-ease), color 0.3s ease;
 }
-.skill-card__tags { display: flex; flex-wrap: wrap; align-content: flex-end; gap: 10px; }
-.skill-card__tags span {
-  padding: 10px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 16px;
+.si__row--zero .si__tool { color: var(--fg-soft); }
+.si__row:hover .si__tool { transform: translateX(8px); }
+.si__cat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.si__table .si__used { grid-column: count / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.si__count {
+  grid-column: 1;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  background: var(--grad);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.si__row--zero .si__count { background: none; -webkit-text-fill-color: var(--dim); color: var(--dim); }
+
+/* dot matrix: one cell per project; lit cells take their colour from their column (aqua -> violet) */
+.si__dots { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), var(--si-dot)); gap: var(--si-gap); }
+.si__dots i {
+  --i: 0;
+  --c: color-mix(in oklab, var(--violet) calc(var(--i) * 6.6%), var(--aqua));
+  display: block;
+  width: var(--si-dot);
+  height: var(--si-dot);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  transition: transform 0.45s var(--si-ease), box-shadow 0.45s ease, background-color 0.3s ease;
+  transition-delay: calc(var(--i) * 14ms);
+}
+.si__dots i:nth-child(1) { --i: 0; }
+.si__dots i:nth-child(2) { --i: 1; }
+.si__dots i:nth-child(3) { --i: 2; }
+.si__dots i:nth-child(4) { --i: 3; }
+.si__dots i:nth-child(5) { --i: 4; }
+.si__dots i:nth-child(6) { --i: 5; }
+.si__dots i:nth-child(7) { --i: 6; }
+.si__dots i:nth-child(8) { --i: 7; }
+.si__dots i:nth-child(9) { --i: 8; }
+.si__dots i:nth-child(10) { --i: 9; }
+.si__dots i:nth-child(11) { --i: 10; }
+.si__dots i:nth-child(12) { --i: 11; }
+.si__dots i:nth-child(13) { --i: 12; }
+.si__dots i:nth-child(14) { --i: 13; }
+.si__dots i:nth-child(15) { --i: 14; }
+.si__dots i:nth-child(16) { --i: 15; }
+.si__dots i.on { background: var(--c); box-shadow: 0 0 6px color-mix(in srgb, var(--c) 45%, transparent); }
+.si__row:hover .si__dots i.on { transform: scale(1.25); box-shadow: 0 0 12px var(--c); }
+.si__dots i.is-col { outline: 1px solid rgba(242, 242, 246, 0.22); outline-offset: 2px; }
+.si__dots i.is-col.on { transform: scale(1.35); box-shadow: 0 0 14px var(--c); }
+
+.si__links { grid-column: 3; display: flex; flex-wrap: wrap; gap: 5px; padding-block: 10px; }
+.si__links a {
+  position: relative;
+  padding: 4px 7px 3px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--mut);
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.si__row:hover .si__links a { color: var(--fg); border-color: rgba(143, 227, 214, 0.42); background: rgba(143, 227, 214, 0.06); }
+.si__links a:hover, .si__links a:focus-visible, .si__links a.is-hit {
+  color: #0a0a0f;
+  border-color: transparent;
+  background: var(--grad);
+  box-shadow: 0 0 18px rgba(183, 166, 255, 0.35);
+}
+.si__links a:hover::after, .si__links a:focus-visible::after { /* project name tag; only exists while shown, so it never widens the page */
+  content: attr(data-t) / "";
+  position: absolute;
+  z-index: 3;
+  right: -1px;
+  bottom: calc(100% + 8px);
+  padding: 5px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: rgba(14, 14, 20, 0.96);
+  color: var(--fg);
+  font-size: 11px;
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  pointer-events: none;
+  animation: si-tip 0.3s var(--si-ease) both;
 }
-html.js:not(.reduce-motion) .stack { display: block; padding-bottom: 30vh; }
-html.js:not(.reduce-motion) .skill-card {
-  position: sticky;
-  top: 110px;
-  min-height: 56vh;
-  margin-bottom: 6vh;
-  will-change: transform, filter;
+@keyframes si-tip { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* hovering a project number spotlights that project's stack across the table */
+.si--focus .si__row { transition: opacity 0.35s ease; }
+.si--focus .si__row:not(.is-hit) { opacity: 0.38; }
+.si--focus .si__row.is-hit .si__tool { color: var(--fg); }
+
+/* reveal: each row unmasks top-down, its name rising inside the mask; rows in a group stagger */
+html.js .si__row.rv, html.js .si__ghead.rv { opacity: 1; transform: none; }
+html.js:not(.reduce-motion) .si__row.rv {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s var(--si-ease) calc(var(--k) * 70ms);
 }
+html.js:not(.reduce-motion) .si__row.rv.on { clip-path: inset(-60% -4% -60% -4%); }
+html.js:not(.reduce-motion) .si__row.rv .si__tool { transform: translateY(70%); transition: transform 1s var(--si-ease) calc(var(--k) * 70ms + 60ms), color 0.3s ease; }
+html.js:not(.reduce-motion) .si__row.rv.on .si__tool { transform: none; }
+html.js:not(.reduce-motion) .si__row.rv.on:hover .si__tool { transform: translateX(8px); transition-delay: 0s; }
+html.js:not(.reduce-motion) .si__row.rv .si__dots i { transform: scale(0); }
+html.js:not(.reduce-motion) .si__row.rv.on .si__dots i { transform: none; transition-delay: calc(var(--k) * 70ms + 200ms + var(--i) * 18ms); }
+html.js:not(.reduce-motion) .si__row.rv.on:hover .si__dots i.on { transform: scale(1.25); transition-delay: calc(var(--i) * 14ms); }
+html.js:not(.reduce-motion) .si__ghead.rv .si__gnum { transform: translateY(40%); opacity: 0; transition: transform 1.1s var(--si-ease), opacity 0.8s ease, -webkit-text-stroke-color 0.4s ease; }
+html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacity: 1; }
 
 /* ---------------- Contact ---------------- */
 .contact {
@@ -1068,16 +1254,45 @@ html.js:not(.reduce-motion) .skill-card {
   .prow__cat, .prow__year, .prow__metric, .prow__feat { grid-column: 2 / -1; justify-self: start; }
   .project__detail-grid { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
 
-  .skill-card { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .skill-card__tags span { font-size: 14px; padding: 8px 13px; }
-  html.js:not(.reduce-motion) .skill-card { top: 84px; min-height: 0; }
 
   .contact__grid { grid-template-columns: minmax(0, 1fr); }
   .form { grid-template-columns: minmax(0, 1fr); }
   .form__btn { justify-self: stretch; }
 }
 
+/* ---------------- Nav status at mid widths ----------------
+   The status phrase wraps to two short lines below 1280px. Between 821px and 1100px the
+   inline links leave no room, so it shows the dot only there (text stays for screen readers). */
+@media (max-width: 1279px) {
+  .nav__status-text { max-width: 17ch; white-space: normal; line-height: 1.35; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .nav__status-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+
+/* ---------------- Skills index: compact (<= 1100px) ----------------
+   Domain becomes a header line; each row is tool · count · dots, links wrap below. */
+@media (max-width: 1100px) {
+  .si { --si-dot: 7px; --si-gap: 4px; }
+  .si__strip { padding-left: 0; }
+  .si__table { grid-template-columns: [tool] minmax(0, 1fr) [count] auto [dots] calc(var(--n) * var(--si-dot) + (var(--n) - 1) * var(--si-gap)); column-gap: 14px; }
+  .si__cols { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+  .si__table .si__ghead { grid-column: 1 / -1; grid-row: auto; }
+  .si__gin { position: static; flex-direction: row; align-items: baseline; gap: 14px; padding: 28px 0 6px; }
+  .si__gnum { font-size: clamp(40px, 9vw, 64px); }
+  .si__table .si__row { grid-column: 1 / -1; grid-template-rows: auto auto; row-gap: 0; }
+  .si__tool { grid-column: 1; grid-row: 1; padding-block: 14px 8px; font-size: clamp(21px, 3.6vw, 30px); }
+  .si__table .si__used { grid-column: 1 / -1; grid-row: 1 / span 2; grid-template-rows: subgrid; }
+  .si__count { grid-column: 2; grid-row: 1; padding-top: 6px; font-size: 13px; }
+  .si__dots { grid-column: 3; grid-row: 1; padding-top: 6px; }
+  .si__links { grid-column: 1 / -1; grid-row: 2; padding: 0 0 14px; }
+  .si__links:empty { padding: 0 0 6px; }
+}
+
 @media (max-width: 560px) {
+  .si { --si-dot: 6px; --si-gap: 3px; }
+  .si__strip { column-gap: 22px; }
+  .si__strip b { display: block; margin: 0 0 8px; font-size: 40px; }
   /* the status keeps its dot; its words stay for screen readers (the hero repeats the status) */
   .nav__status-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .nav__status .dot { width: 7px; height: 7px; }
@@ -1100,8 +1315,6 @@ html.js:not(.reduce-motion) .skill-card {
   /* pinned and stacking sections lay out statically */
   html.js:not(.reduce-motion) .statement { height: auto; }
   html.js:not(.reduce-motion) .statement__pin { position: static; height: auto; padding-block: clamp(56px, 10vh, 120px); }
-  html.js:not(.reduce-motion) .stack { display: grid; padding-bottom: clamp(48px, 8vh, 96px); }
-  html.js:not(.reduce-motion) .skill-card { position: relative; top: auto; min-height: clamp(240px, 36vh, 400px); margin-bottom: 0; }
 }
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
   animation-duration: 0.01ms !important;

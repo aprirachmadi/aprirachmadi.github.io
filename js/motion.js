@@ -1,5 +1,5 @@
 /* Scroll motion: Lenis, scramble, reveals, counters, hero intro,
-   scroll-fill statement and stacking cards.
+   scroll-fill statement.
    Globals: initMotion({reduced, signal}), scrambleTo, countUp, revealAll, runHeroIntro, window.__lenis.
    Ported from the approved mock-up (motion-v3). Under reduced motion nothing
    scrambles, counts, smooth-scrolls: everything is simply shown. */
@@ -242,25 +242,6 @@ function initFill(reduced) {
   };
 }
 
-/* ---------- stacking cards ---------- */
-function initStack(reduced) {
-  const cards = [...document.querySelectorAll(".skill-card")];
-  if (reduced || !cards.length) return () => {};
-  // inline scale must follow the scroll exactly, so the reveal transition only covers opacity
-  cards.forEach((c) => { c.style.transition = "opacity 1s var(--ease)"; });
-  return function update() {
-    cards.forEach((c, i) => {
-      const next = cards[i + 1];
-      if (!next) { c.style.transform = ""; c.style.filter = ""; return; }
-      const nextTop = next.getBoundingClientRect().top;
-      const q = Math.min(1, Math.max(0, 1 - (nextTop - 110) / (window.innerHeight * 0.6)));
-      if (q === 0) { c.style.transform = ""; c.style.filter = ""; return; }
-      c.style.transform = "scale(" + (1 - q * 0.06) + ")";
-      c.style.filter = "brightness(" + (1 - q * 0.45) + ")";
-    });
-  };
-}
-
 /* ---------- hero scroll ---------- */
 function initHeroScroll() {
   const inner = document.querySelector(".hero__inner");
@@ -297,10 +278,9 @@ function initMotion(opts) {
   window.__lenis = lenis;
 
   const fill = initFill(false);
-  const stack = initStack(false);
   const hero = initHeroScroll();
 
-  const onScroll = () => { hero(); fill(); stack(); revealAll(); };
+  const onScroll = () => { hero(); fill(); revealAll(); };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
 

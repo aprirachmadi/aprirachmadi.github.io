@@ -1,4 +1,6 @@
-// Checks that the static projects block in index.html matches PROJECTS in site.js.
+// Checks that the static projects block in index.html matches PROJECTS in site.js,
+// and that the static skills index matches SKILLS + PROJECTS (rendered by the same
+// skillIndexHTML() code site.js runs, cut from its SKILLS:RENDER markers).
 // The static block (spotlight, two cards, 16 index rows with open details) is what
 // crawlers, link previews and no-JS readers see; site.js replaces it on load.
 //   node tests/static-projects-sync.cjs          # check, exit 1 on drift
@@ -23,6 +25,9 @@ function grab(name, closer) {
 const PROJECTS = grab("PROJECTS", "\n]");
 const CATEGORY_LABELS = grab("CATEGORY_LABELS", "\n}");
 const LINK_LABELS = grab("LINK_LABELS", "\n}");
+const SKILLS = grab("SKILLS", "\n]");
+const renderSrc = siteJs.slice(siteJs.indexOf("/* SKILLS:RENDER:START"), siteJs.indexOf("/* SKILLS:RENDER:END */"));
+const skillIndexHTML = new Function(renderSrc + "\nreturn skillIndexHTML;")();
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -114,8 +119,20 @@ const start = indexHtml.indexOf(startMarker) + startMarker.length;
 const end = indexHtml.indexOf(endMarker);
 if (start < startMarker.length || end < 0) throw new Error("PROJECTS:STATIC markers not found in index.html");
 
+// ---- skills index (static copy for no-JS) ----
+const SI = "        ";
+const skillsExpected = skillIndexHTML(SKILLS, PROJECTS).split("\n").map((l) => SI + l).join("\n") + "\n";
+const skStartMarker = "<!-- SKILLS:STATIC:START -->\n";
+const skEndMarker = "        <!-- SKILLS:STATIC:END -->";
+const skStart = indexHtml.indexOf(skStartMarker) + skStartMarker.length;
+const skEnd = indexHtml.indexOf(skEndMarker);
+if (skStart < skStartMarker.length || skEnd < 0) throw new Error("SKILLS:STATIC markers not found in index.html");
+
 if (process.argv.includes("--write")) {
-  const out = indexHtml.slice(0, start) + expected + indexHtml.slice(end);
+  let out = indexHtml.slice(0, skStart) + skillsExpected + indexHtml.slice(skEnd);
+  const ps = out.indexOf(startMarker) + startMarker.length;
+  const pe = out.indexOf(endMarker);
+  out = out.slice(0, ps) + expected + out.slice(pe);
   fs.writeFileSync(indexPath, crlf ? out.replace(/\n/g, "\r\n") : out);
   console.log(`Wrote static projects block (${PROJECTS.length} rows) to index.html`);
   process.exit(0);
@@ -132,4 +149,16 @@ if (ids.length !== 16 || ids.join() !== PROJECTS.map((p) => p.id).join()) fail("
 if (ids[0] !== "tilik-agent") fail("First static row is not tilik-agent");
 if (!actual.includes('<article class="pspot rv" data-id="tilik-agent">')) fail("Spotlight is not tilik-agent");
 if (/inert/.test(actual)) fail("Static details must be open (no inert)");
+// skills: in sync, every tool of every domain present, and every used-in link resolves to a project row
+if (indexHtml.slice(skStart, skEnd) !== skillsExpected) {
+  console.error("Static skills index in index.html is out of sync with SKILLS / PROJECTS in site.js.");
+  fail("Run: node tests/static-projects-sync.cjs --write");
+}
+const skHtml = indexHtml.slice(skStart, skEnd);
+const toolCount = SKILLS.reduce((a, g) => a + g.tools.length, 0);
+const rowsHtml = [...skHtml.matchAll(/<th class="si__tool" scope="row" role="rowheader">([^<]+)<\/th>/g)].map((m) => m[1]);
+if (rowsHtml.length !== toolCount) fail(`Skills index has ${rowsHtml.length} tool rows, expected ${toolCount}`);
+for (const g of SKILLS) for (const t of g.tools) if (!rowsHtml.includes(esc(t))) fail(`Skills index is missing ${t}`);
+for (const m of skHtml.matchAll(/href="#pt-([^"]+)"/g)) if (!actual.includes(`id="pt-${m[1]}"`)) fail(`Skills link #pt-${m[1]} has no project row`);
 console.log(`OK: static projects block matches PROJECTS (${ids.length} rows, spotlight tilik-agent)`);
+console.log(`OK: static skills index matches SKILLS (${toolCount} tools, ${SKILLS.length} domains, ${(skHtml.match(/href="#pt-/g) || []).length} project links)`);

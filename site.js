@@ -385,6 +385,64 @@ const PROJECTS = [
   },
 ];
 
+/* ---------------- Skills (stack index) ----------------
+   The six domains and their tools, exactly as the old skill cards listed them.
+   "Used in" is computed from PROJECTS[].tech, never typed by hand. */
+const SKILLS = [
+  { domain: "Languages", tools: ["Python", "TypeScript", "SQL", "R"] },
+  { domain: "AI Agents & LLMs", tools: ["LangGraph", "LangChain", "Tool Calling", "RAG", "LLM Evaluation", "Langfuse"] },
+  { domain: "ML / Deep Learning", tools: ["PyTorch", "TensorFlow", "Transformers", "scikit-learn", "LightGBM"] },
+  { domain: "Computer Vision", tools: ["YOLOv8 / YOLO11", "TrOCR", "PaddleOCR", "MobileNet", "OpenCV"] },
+  { domain: "Data & Retrieval", tools: ["PostgreSQL", "pgvector", "SQLite", "ChromaDB", "pandas", "NumPy"] },
+  { domain: "Serving & Apps", tools: ["FastAPI", "Flask", "React", "Node.js", "Streamlit", "Docker"] },
+];
+
+/* SKILLS:RENDER:START (pure string builder; tests/static-projects-sync.cjs runs this same code
+   to write the static no-JS copy in index.html) */
+// Names are compared case- and punctuation-insensitively ("PyTorch" = "pytorch", "Node.js" = "nodejs").
+// Aliases only join spellings of the same library; nothing broader is inferred.
+const TOOL_ALIASES = { "YOLOv8 / YOLO11": ["YOLOv8", "YOLO11"], OpenCV: ["OpenCV", "cv2"] };
+function toolKey(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+function projectsUsing(tool, projects) {
+  const keys = (TOOL_ALIASES[tool] || [tool]).map(toolKey);
+  return projects
+    .map((p, i) => ({ p, n: i + 1 }))
+    .filter(({ p }) => (p.tech || []).some((t) => keys.includes(toolKey(t))));
+}
+function skillIndexHTML(skills, projects) {
+  const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const pad = (n) => String(n).padStart(2, "0");
+  const N = projects.length;
+  const tools = skills.reduce((a, g) => a + g.tools.length, 0);
+  const out = [
+    `<div class="si__strip"><p><b>${tools}</b> tools</p><p><b>${skills.length}</b> domains</p><p><b>${N}</b> projects</p></div>`,
+    `<table class="si__table" role="table" aria-labelledby="skillsLabel" style="--n:${N}">`,
+    `<thead role="rowgroup"><tr class="si__cols" role="row"><th class="si__c-tool" scope="col" role="columnheader">Tool</th><th class="si__c-cat" scope="col" role="columnheader">Category</th><th class="si__c-used" scope="col" role="columnheader"><span class="si__c-label">Used in</span><span class="si__legend" data-decor aria-hidden="true"><i>${pad(1)}</i><i>${pad(N)}</i></span></th></tr></thead>`,
+  ];
+  skills.forEach((g, gi) => {
+    out.push(`<tbody class="si__group" role="rowgroup" style="--rows:${g.tools.length}">`);
+    out.push(`<tr class="si__ghead rv" role="row"><th scope="rowgroup" colspan="3" role="rowheader"><div class="si__gin"><span class="si__gnum" data-decor aria-hidden="true">${pad(gi + 1)}</span><span class="si__gname">${esc(g.domain)}</span><span class="si__gmeta">${g.tools.length} tools</span></div></th></tr>`);
+    g.tools.forEach((t, k) => {
+      const used = projectsUsing(t, projects);
+      const on = new Set(used.map((u) => u.n));
+      let dots = "";
+      for (let i = 1; i <= N; i++) dots += on.has(i) ? '<i class="on"></i>' : "<i></i>";
+      const links = used
+        .map(({ p, n }) => `<a href="#pt-${esc(p.id)}" data-pid="${esc(p.id)}" data-col="${n}" data-t="${esc(p.title)}">${pad(n)}<span class="sr-only"> ${esc(p.title)}</span></a>`)
+        .join("");
+      out.push(
+        `<tr class="si__row rv${used.length ? "" : " si__row--zero"}" role="row" style="--k:${k}"><th class="si__tool" scope="row" role="rowheader">${esc(t)}</th><td class="si__cat" role="cell">${esc(g.domain)}</td><td class="si__used" role="cell"><span class="si__count">${used.length || "—"}</span><span class="si__dots" aria-hidden="true">${dots}</span><span class="si__links">${links}</span></td></tr>`
+      );
+    });
+    out.push(`</tbody>`);
+  });
+  out.push(`</table>`);
+  return out.join("\n");
+}
+/* SKILLS:RENDER:END */
+
 /* ---------------- Category taxonomy ---------------- */
 const CATEGORY_LABELS = {
   "ai agents": "AI Agents",
@@ -608,6 +666,50 @@ function initRowPreview(index) {
   setIndexFilter("all");
   initRowPreview(index);
   if (typeof window.revealAll === "function") revealAll(); // motion.js already ran; reveal what is in view now
+})();
+
+/* ---------------- Skills index: render + interactions ----------------
+   Links point at #pt-<id> (the project index row); clicking one opens that row first,
+   then motion.js scrolls to it. Hovering or focusing a project number lights that
+   project's whole stack: its column of dots and every row that uses it. */
+function openProjectRow(id) {
+  const row = document.querySelector('#projectIndex .prow[data-id="' + id + '"]');
+  if (!row) return;
+  if (row.hidden) setIndexFilter("all");
+  document.querySelectorAll("#projectIndex .prow.open").forEach((r) => r !== row && setOpen(r, false));
+  setOpen(row, true);
+}
+
+(function () {
+  const el = document.getElementById("skillIndex");
+  if (!el) return;
+  el.innerHTML = skillIndexHTML(SKILLS, PROJECTS);
+  const rows = [...el.querySelectorAll(".si__row")];
+  let col = null;
+  function focusCol(c) {
+    if (c === col) return;
+    col = c;
+    el.classList.toggle("si--focus", !!c);
+    el.querySelectorAll(".is-col, .is-hit").forEach((n) => n.classList.remove("is-col", "is-hit"));
+    if (!c) return;
+    rows.forEach((r) => {
+      const d = r.querySelector(".si__dots i:nth-child(" + c + ")");
+      if (d) d.classList.add("is-col");
+      if (d && d.classList.contains("on")) r.classList.add("is-hit");
+    });
+    el.querySelectorAll('.si__links a[data-col="' + c + '"]').forEach((a) => a.classList.add("is-hit"));
+  }
+  const colOf = (t) => { const a = t.closest && t.closest(".si__links a"); return a ? a.dataset.col : null; };
+  el.addEventListener("mouseover", (e) => focusCol(colOf(e.target)));
+  el.addEventListener("mouseleave", () => focusCol(null));
+  el.addEventListener("focusin", (e) => focusCol(colOf(e.target)));
+  el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) focusCol(null); });
+  el.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pid]");
+    if (a) openProjectRow(a.dataset.pid);
+  });
+  if (typeof window.revealAll === "function") revealAll();
+  else el.querySelectorAll(".rv").forEach((n) => n.classList.add("on"));
 })();
 
 function buildDetail(p, labelledBy) {
