@@ -1,6 +1,6 @@
 /* Scroll motion: Lenis, scramble, reveals, counters, hero intro,
    scroll-fill statement.
-   Globals: initMotion({reduced, signal}), scrambleTo, countUp, revealAll, runHeroIntro, window.__lenis.
+   Globals: initMotion({reduced, signal}), scrambleTo, decodeIn, rollIn, countUp, revealAll, runHeroIntro, window.__lenis.
    Ported from the approved mock-up (motion-v3). Under reduced motion nothing
    scrambles, counts, smooth-scrolls: everything is simply shown. */
 
@@ -127,8 +127,60 @@ function splitLede(lede) {
       if (k && !words[i].glue) inner.appendChild(document.createTextNode(" "));
       inner.appendChild(make(words[i]).firstChild || make(words[i]));
     });
+    inner.style.transitionDelay = (lines.indexOf(idx) * 0.08).toFixed(2) + "s";
     line.appendChild(inner);
     lede.appendChild(line);
+  });
+}
+
+/* Decode a label in place: an sr-only copy keeps the real text for assistive tech
+   (its accessible text is final before anything moves) while an aria-hidden copy
+   scrambles in at ~25ms per character. The original markup is restored at the end. */
+function decodeIn(el, speed) {
+  if (motionReduced || !el || el._decoding) return Promise.resolve();
+  el._decoding = true;
+  const orig = el.innerHTML;
+  const jobs = [];
+  const walk = (node) => {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3 && n.textContent.trim()) {
+        const text = n.textContent;
+        const box = document.createElement("span");
+        const sr = document.createElement("span");
+        sr.className = "sr-only";
+        sr.textContent = text;
+        const vis = document.createElement("span");
+        vis.setAttribute("aria-hidden", "true");
+        box.append(sr, vis);
+        n.replaceWith(box);
+        jobs.push(scrambleTo(vis, text, { speed: speed || 1.5 }));
+      } else if (n.nodeType === 1 && !n.classList.contains("dot")) walk(n);
+    });
+  };
+  walk(el);
+  return Promise.all(jobs).then(() => { el.innerHTML = orig; el._decoding = false; });
+}
+
+/* Digits roll through glyphs and lock in left to right (hero proof only). */
+function rollIn(el) {
+  el._counted = true; // countUp must never take this one over
+  const final = (el.dataset.count || "") + (el.dataset.suffix || "");
+  if (motionReduced || !final) { if (final) el.textContent = final; return Promise.resolve(); }
+  const chars = final.split("");
+  const t0 = performance.now();
+  return new Promise((resolve) => {
+    const step = (t) => {
+      const dt = t - t0;
+      let done = true;
+      el.textContent = chars.map((c, i) => {
+        if (!/\d/.test(c)) return c;
+        if (dt >= 320 + i * 140) return c;
+        done = false;
+        return String((Math.floor(dt / 38) + i * 7 + Number(c)) % 10);
+      }).join("");
+      if (done) { el.textContent = final; resolve(); } else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 }
 
@@ -161,18 +213,36 @@ function runHeroIntro(opts) {
     });
   }
   if (nameEl && o.scrambleName) scrambleTo(nameEl, nameEl.getAttribute("aria-label") || "Apri Rachmadi", { speed: 2, delay: 150 });
+
+  // One easing family (CSS --ease-x), overlapped; everything settles about 1.5s after the name.
   const at = (ms, fn) => setTimeout(fn, ms);
-  const show = (sel, ms) => hero.querySelectorAll(sel).forEach((el) => at(ms, () => el.classList.add("on")));
-  show(".hero__eyebrow", 300);
-  show(".hero__status", 450);
-  show(".hero__lede", 500);
-  show(".hero__cta", 800);
-  show(".hero__socials", 900);
-  show(".hero__proof-head", 600);
-  show(".hero__row", 700); // CSS staggers the rows by .1s each
-  show(".hero__meta", 1100);
-  at(700, () => hero.querySelectorAll("[data-count]").forEach(countUp));
+  const q = (sel) => [...hero.querySelectorAll(sel)];
+  const rows = q(".hero__row");
+  rows.forEach((r) => r.classList.add("is-wait")); // key labels wait for their number
+  const label = (el, ms) => el && at(ms, () => { el.classList.add("on"); decodeIn(el); });
+
+  label(hero.querySelector(".hero__eyebrow"), 120);
+  const status = hero.querySelector(".hero__status");
+  if (status) at(220, () => {
+    status.classList.add("on");
+    decodeIn(status).then(() => { const d = status.querySelector(".dot"); if (d) d.classList.add("ping"); });
+  });
+  if (lede) at(260, () => lede.classList.add("on"));
+  label(hero.querySelector(".hero__proof-head"), 380);
+  rows.forEach((row, i) => at(480 + i * 110, () => {
+    row.classList.add("on");
+    const num = row.querySelector("[data-count]");
+    (num ? rollIn(num) : Promise.resolve()).then(() => {
+      row.classList.remove("is-wait");
+      decodeIn(row.querySelector(".hero__key"), 1);
+    });
+  }));
+  q(".hero__cta").forEach((el) => at(600, () => el.classList.add("on")));
+  q(".hero__cta").forEach((el) => at(1050, () => el.classList.add("sweep")));
+  q(".hero__socials").forEach((el) => at(700, () => el.classList.add("on")));
+  label(hero.querySelector(".hero__meta"), 900);
   at(1500, () => { heroHeld = false; revealAll(); });
+  at(6000, () => rows.forEach((r) => r.classList.remove("is-wait"))); // safety
 }
 
 /* ---------- headings ---------- */
