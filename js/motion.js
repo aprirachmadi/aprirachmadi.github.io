@@ -190,13 +190,16 @@ function initHeadingScramble() {
   document.querySelectorAll("[data-scramble]").forEach((el) => io.observe(el));
 }
 
-/* ---------- scroll-fill statement ---------- */
+/* ---------- scroll-fill statement ----------
+   Lights by phrase, not by word: a phrase ends at a word ending in : , or .
+   Every word of a phrase carries the same index and lights with it. */
 function initFill(reduced) {
   const text = document.getElementById("aboutText");
   const section = document.querySelector(".statement");
   const pills = [...document.querySelectorAll(".statement .pill")];
   if (!text || !section) return () => {};
   if (reduced) { pills.forEach((p) => p.classList.add("on")); return () => {}; }
+  let ph = 0;
   const split = (node) => {
     [...node.childNodes].forEach((n) => {
       if (n.nodeType === 3) {
@@ -208,6 +211,8 @@ function initFill(reduced) {
             const s = document.createElement("span");
             s.className = "w" + (node.classList && node.classList.contains("hl") ? " hl" : "");
             s.textContent = t;
+            s._ph = ph;
+            if (/[:,.]$/.test(t)) ph++;
             frag.appendChild(s);
           }
         });
@@ -217,16 +222,23 @@ function initFill(reduced) {
   };
   split(text);
   const words = [...text.querySelectorAll(".w")];
-  pills.forEach((p) => { p._w = words.findIndex((w) => w.textContent.startsWith(p.dataset.at)); });
+  const phrases = words.length ? words[words.length - 1]._ph + 1 : 0;
+  pills.forEach((p) => {
+    const w = words.find((x) => x.textContent.startsWith(p.dataset.at));
+    p._ph = w ? w._ph : phrases - 1;
+  });
+  let lastN = -1;
   return function update() {
     const r = section.getBoundingClientRect();
     const total = r.height - window.innerHeight;
     let p;
-    if (r.bottom <= 0) p = 2; // entirely above the viewport: everything filled
-    else p = (total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1) * 1.08;
-    const n = p >= 1.08 ? words.length : Math.floor(p * words.length);
-    words.forEach((w, i) => w.classList.toggle("on", i < n));
-    pills.forEach((pl) => pl.classList.toggle("on", n >= words.length || n > pl._w + 3));
+    if (r.bottom <= 0) p = 2; // entirely above the viewport: everything lit
+    else p = (total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1) * 1.1;
+    const n = p >= 1 ? phrases : Math.floor(p * phrases); // phrases lit
+    if (n === lastN) return;
+    lastN = n;
+    words.forEach((w) => w.classList.toggle("on", w._ph < n));
+    pills.forEach((pl) => pl.classList.toggle("on", pl._ph < n));
   };
 }
 

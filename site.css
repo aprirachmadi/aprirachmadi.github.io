@@ -787,16 +787,16 @@ html.js .prow.open .project__detail { transition: grid-template-rows 0.45s var(-
 .statement { position: relative; }
 .statement__pin { padding-block: clamp(56px, 10vh, 120px); }
 .statement__text {
-  max-width: 25ch;
+  max-width: 31ch;
   font-weight: 400;
-  font-size: clamp(28px, 4vw, 64px);
-  line-height: 1.12;
+  font-size: clamp(23px, 2.9vw, 50px);
+  line-height: 1.14;
   letter-spacing: -0.035em;
   color: var(--fg);
 }
 .statement__text .hl { color: var(--violet); }
 /* runtime word spans (motion.js) */
-.statement__text .w { color: var(--dim); transition: color 0.15s linear; }
+.statement__text .w { color: var(--dim); transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .statement__text .w.on { color: var(--fg); }
 .statement__text .w.hl.on { color: var(--violet); }
 html.reduce-motion .statement__text .w { color: var(--fg); }
@@ -822,7 +822,7 @@ html.reduce-motion .statement__text .w.hl { color: var(--violet); }
 html.js .pill { transform: scale(0) rotate(-6deg); transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.4, 1); }
 html.js .pill.on { transform: scale(1) rotate(-3deg); }
 
-html.js:not(.reduce-motion) .statement { height: 260vh; }
+html.js:not(.reduce-motion) .statement { height: 160vh; }
 html.js:not(.reduce-motion) .statement__pin {
   position: sticky;
   top: 0;

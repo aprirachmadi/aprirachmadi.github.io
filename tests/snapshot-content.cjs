@@ -28,6 +28,7 @@ const defaults = {
     "folio 03 / 16 exhibits",
     "View all projects",
     "yolo reading ballots at 0.8% CER",
+    "Statistics graduate of Universitas Diponegoro and a Bangkit Machine Learning Distinction graduate — I build models end-to-end across LLMs, computer vision, NLP, and tabular data, with a strong analytical foundation honed through national data competitions.",
   ],
   order: {
     labels: ["01 / About", "02 / Experience", "03 / Awards & Honors", "04 / Projects", "05 / Skills", "06 / Contact"],
