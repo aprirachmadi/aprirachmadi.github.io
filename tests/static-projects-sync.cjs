@@ -27,7 +27,7 @@ const CATEGORY_LABELS = grab("CATEGORY_LABELS", "\n}");
 const LINK_LABELS = grab("LINK_LABELS", "\n}");
 const SKILLS = grab("SKILLS", "\n]");
 const renderSrc = siteJs.slice(siteJs.indexOf("/* SKILLS:RENDER:START"), siteJs.indexOf("/* SKILLS:RENDER:END */"));
-const skillIndexHTML = new Function(renderSrc + "\nreturn skillIndexHTML;")();
+const { skillIndexHTML, rolesFromHTML } = new Function(renderSrc + "\nreturn { skillIndexHTML, rolesFromHTML };")();
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -121,7 +121,8 @@ if (start < startMarker.length || end < 0) throw new Error("PROJECTS:STATIC mark
 
 // ---- skills index (static copy for no-JS) ----
 const SI = "        ";
-const skillsExpected = skillIndexHTML(SKILLS, PROJECTS).split("\n").map((l) => SI + l).join("\n") + "\n";
+const expSection = indexHtml.slice(indexHtml.indexOf('id="experience"'), indexHtml.indexOf('id="awards"'));
+const skillsExpected = skillIndexHTML(SKILLS, PROJECTS, rolesFromHTML(expSection)).split("\n").map((l) => SI + l).join("\n") + "\n";
 const skStartMarker = "<!-- SKILLS:STATIC:START -->\n";
 const skEndMarker = "        <!-- SKILLS:STATIC:END -->";
 const skStart = indexHtml.indexOf(skStartMarker) + skStartMarker.length;

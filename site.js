@@ -401,45 +401,79 @@ const SKILLS = [
    to write the static no-JS copy in index.html) */
 // Names are compared case- and punctuation-insensitively ("PyTorch" = "pytorch", "Node.js" = "nodejs").
 // Aliases only join spellings of the same library; nothing broader is inferred.
-const TOOL_ALIASES = { "YOLOv8 / YOLO11": ["YOLOv8", "YOLO11"], OpenCV: ["OpenCV", "cv2"] };
+const TOOL_ALIASES = {
+  "YOLOv8 / YOLO11": ["YOLOv8", "YOLO11"],
+  OpenCV: ["OpenCV", "cv2"],
+  "Tool Calling": ["Tool Calling", "tool-calling"],
+  "LLM Evaluation": ["LLM Evaluation", "LLM-as-a-Judge"],
+};
 function toolKey(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+// Written evidence: a tool counts for a project when its tech list or its own text names it,
+// and for a role (experience or education) when that entry's text names it.
+// One-letter names (R) only match exact tech-list entries, never free text.
+function mentions(tool, text) {
+  return (TOOL_ALIASES[tool] || [tool]).some((a) => {
+    if (a.length < 2) return false;
+    const re = new RegExp("(^|[^a-z0-9])" + a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)");
+    return re.test(String(text).toLowerCase());
+  });
 }
 function projectsUsing(tool, projects) {
   const keys = (TOOL_ALIASES[tool] || [tool]).map(toolKey);
   return projects
     .map((p, i) => ({ p, n: i + 1 }))
-    .filter(({ p }) => (p.tech || []).some((t) => keys.includes(toolKey(t))));
+    .filter(({ p }) => (p.tech || []).some((t) => keys.includes(toolKey(t))) ||
+      mentions(tool, [p.title, p.sub, p.description, p.longDescription, p.methods, ...(p.feats || [])].filter(Boolean).join(" ")));
 }
-function skillIndexHTML(skills, projects) {
+function rolesUsing(tool, roles) {
+  return roles.map((r, i) => ({ r, n: i + 1 })).filter(({ r }) => mentions(tool, r.text));
+}
+function skillIndexHTML(skills, projects, roles) {
+  roles = roles || [];
   const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const pad = (n) => String(n).padStart(2, "0");
   const N = projects.length;
+  const R = roles.length;
   const tools = skills.reduce((a, g) => a + g.tools.length, 0);
   const out = [
-    `<div class="si__strip"><p><b>${tools}</b> tools</p><p><b>${skills.length}</b> domains</p><p><b>${N}</b> projects</p></div>`,
-    `<table class="si__table" role="table" aria-labelledby="skillsLabel" style="--n:${N}">`,
-    `<thead role="rowgroup"><tr class="si__cols" role="row"><th class="si__c-tool" scope="col" role="columnheader">Tool</th><th class="si__c-cat" scope="col" role="columnheader">Category</th><th class="si__c-used" scope="col" role="columnheader"><span class="si__c-label">Used in</span><span class="si__legend" data-decor aria-hidden="true"><i>${pad(1)}</i><i>${pad(N)}</i></span></th></tr></thead>`,
+    `<div class="si__strip"><p><b>${tools}</b> tools</p><p><b>${skills.length}</b> domains</p><p><b>${N}</b> projects</p>${R ? `<p><b>${R}</b> roles &amp; studies</p>` : ""}</div>`,
+    `<table class="si__table" role="table" aria-labelledby="skillsLabel" style="--n:${N + R}">`,
+    `<thead role="rowgroup"><tr class="si__cols" role="row"><th class="si__c-tool" scope="col" role="columnheader">Tool</th><th class="si__c-cat" scope="col" role="columnheader">Category</th><th class="si__c-used" scope="col" role="columnheader"><span class="si__c-label">Used in</span><span class="si__legend" data-decor aria-hidden="true"><i>Projects</i><i>Roles</i></span></th></tr></thead>`,
   ];
   skills.forEach((g, gi) => {
     out.push(`<tbody class="si__group" role="rowgroup" style="--rows:${g.tools.length}">`);
     out.push(`<tr class="si__ghead rv" role="row"><th scope="rowgroup" colspan="3" role="rowheader"><div class="si__gin"><span class="si__gnum" data-decor aria-hidden="true">${pad(gi + 1)}</span><span class="si__gname">${esc(g.domain)}</span><span class="si__gmeta">${g.tools.length} tools</span></div></th></tr>`);
     g.tools.forEach((t, k) => {
       const used = projectsUsing(t, projects);
+      const usedR = rolesUsing(t, roles);
       const on = new Set(used.map((u) => u.n));
+      const onR = new Set(usedR.map((u) => u.n));
       let dots = "";
       for (let i = 1; i <= N; i++) dots += on.has(i) ? '<i class="on"></i>' : "<i></i>";
+      for (let i = 1; i <= R; i++) dots += onR.has(i) ? '<i class="on role"></i>' : '<i class="role"></i>';
       const links = used
         .map(({ p, n }) => `<a href="#pt-${esc(p.id)}" data-pid="${esc(p.id)}" data-col="${n}" data-t="${esc(p.title)}">${pad(n)}<span class="sr-only"> ${esc(p.title)}</span></a>`)
+        .concat(usedR.map(({ r, n }) => `<a class="si__role" href="#${esc(r.id)}" data-col="${N + n}" data-t="${esc(r.label)}">${esc(r.label)}</a>`))
         .join("");
+      const total = used.length + usedR.length;
       out.push(
-        `<tr class="si__row rv${used.length ? "" : " si__row--zero"}" role="row" style="--k:${k}"><th class="si__tool" scope="row" role="rowheader">${esc(t)}</th><td class="si__cat" role="cell">${esc(g.domain)}</td><td class="si__used" role="cell"><span class="si__count">${used.length || "—"}</span><span class="si__dots" aria-hidden="true">${dots}</span><span class="si__links">${links}</span></td></tr>`
+        `<tr class="si__row rv${total ? "" : " si__row--zero"}" role="row" style="--k:${k}"><th class="si__tool" scope="row" role="rowheader">${esc(t)}</th><td class="si__cat" role="cell">${esc(g.domain)}</td><td class="si__used" role="cell"><span class="si__count">${total || "—"}</span><span class="si__dots" aria-hidden="true">${dots}</span><span class="si__links">${links}</span></td></tr>`
       );
     });
     out.push(`</tbody>`);
   });
   out.push(`</table>`);
   return out.join("\n");
+}
+// Roles = the Experience entries (jobs, the Bangkit cohort and the degree), read from the page itself.
+function rolesFromHTML(html) {
+  return [...String(html).matchAll(/<article class="job" id="([^"]+)">([\s\S]*?)<\/article>/g)].map((m) => {
+    const org = (m[2].match(/<span class="job__org">([\s\S]*?)<\/span>/) || [, ""])[1];
+    const label = org.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/^\s*·\s*/, "").replace(/\s*\(.*\)\s*$/, "").trim();
+    return { id: m[1], label, text: m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ") };
+  });
 }
 /* SKILLS:RENDER:END */
 
@@ -615,7 +649,7 @@ function setOpen(row, open) {
 }
 
 /* Filters touch only #projectIndex rows; numbering stays that of PROJECTS. */
-let indexFilter = "all";
+let indexFilter = "featured";
 function setIndexFilter(key) {
   indexFilter = key;
   document.querySelectorAll("#projectFilters .filter-pill").forEach((b) => {
@@ -676,7 +710,7 @@ function initRowPreview(index) {
   PROJECTS.slice(1, 3).forEach((p) => cards.appendChild(renderCard(p)));
   buildFilters(filters);
   PROJECTS.forEach((p, i) => index.appendChild(renderIndexRow(p, i + 1)));
-  setIndexFilter("all");
+  setIndexFilter("featured"); // owner: the index opens on Featured; links to other projects switch to All
   initRowPreview(index);
   if (typeof window.revealAll === "function") revealAll(); // motion.js already ran; reveal what is in view now
 })();
@@ -693,10 +727,15 @@ function openProjectRow(id) {
   setOpen(row, true);
 }
 
+function rolesFromPage(doc) {
+  const exp = doc.getElementById("experience");
+  return exp ? rolesFromHTML(exp.innerHTML) : [];
+}
+
 (function () {
   const el = document.getElementById("skillIndex");
   if (!el) return;
-  el.innerHTML = skillIndexHTML(SKILLS, PROJECTS);
+  el.innerHTML = skillIndexHTML(SKILLS, PROJECTS, rolesFromPage(document));
   const rows = [...el.querySelectorAll(".si__row")];
   let col = null;
   function focusCol(c) {

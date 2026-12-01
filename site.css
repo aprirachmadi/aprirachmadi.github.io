@@ -1381,3 +1381,9 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 }
 html.js.reduce-motion .rv, html.js.reduce-motion .pill, html.js.reduce-motion .hero__lede .line > span { opacity: 1 !important; transform: none !important; }
 html.js.reduce-motion .hero__socials a { opacity: 1 !important; translate: none !important; }
+
+/* Skills index: role dots (experience and education) follow the 16 project dots.
+   Round dots plus a gap before the first one keep the two kinds of evidence apart. */
+.si__dots i.role { --i: 16; border-radius: 50%; }
+.si__dots i:not(.role) + i.role { margin-left: calc(var(--si-dot) * 0.6); }
+.si__links a.si__role { font-family: var(--sans, inherit); letter-spacing: 0; }
