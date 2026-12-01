@@ -420,33 +420,6 @@ html.js .hero__lede .line:nth-child(3) > span { transition-delay: 0.24s; }
 html.js .hero__lede .line:nth-child(4) > span { transition-delay: 0.36s; }
 html.js .hero__lede .line:nth-child(5) > span { transition-delay: 0.48s; }
 
-/* ---------------- Marquee ---------------- */
-.marquee {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(16px, 2.4vh, 24px) 0;
-  border-block: 1px solid var(--line);
-  background: var(--bg);
-  white-space: nowrap;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-          mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-}
-.marquee__track { display: inline-flex; align-items: center; will-change: transform; }
-.marquee__track span {
-  padding-right: clamp(28px, 3.4vw, 48px);
-  font-size: clamp(28px, 3.1vw, 44px);
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  color: rgba(242, 242, 246, 0.85);
-}
-.marquee__track i {
-  padding-right: clamp(28px, 3.4vw, 48px);
-  font-style: normal;
-  font-size: clamp(18px, 2vw, 28px);
-  color: var(--violet);
-}
-
 /* ---------------- Section heads ---------------- */
 .section { position: relative; padding-top: clamp(96px, 15vh, 168px); }
 .sec-head {
@@ -474,6 +447,7 @@ html.js .hero__lede .line:nth-child(5) > span { transition-delay: 0.48s; }
   color: var(--mut);
 }
 .sec-head__intro p + p { margin-top: 4px; }
+.sec-head__kicker { grid-column: 2; padding-top: 0.9em; color: var(--aqua); }
 
 /* ---------------- Experience ---------------- */
 .job {
@@ -1105,7 +1079,7 @@ html.js:not(.reduce-motion) .skill-card {
 
 @media (max-width: 560px) {
   /* the status keeps its dot; its words stay for screen readers (the hero repeats the status) */
-  .nav__status { gap: 0; font-size: 0; letter-spacing: 0; }
+  .nav__status-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .nav__status .dot { width: 7px; height: 7px; }
   .hero__meta { flex-direction: column; }
   .hero__key { font-size: 12px; }

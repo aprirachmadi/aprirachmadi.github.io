@@ -39,14 +39,15 @@
     <div class="nav__inner">
       <a class="nav__brand" href="#top">Apri Rachmadi</a>
       <div class="nav__links" id="navLinks">
+        <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#awards">Awards</a>
         <a href="#projects">Projects</a>
-        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </div>
       <div class="nav__end">
-        <span class="nav__status"><span class="dot" aria-hidden="true"></span>Open to work</span>
+        <span class="nav__status"><span class="dot" aria-hidden="true"></span><span class="nav__status-text">Open to AI engineering roles · Remote</span></span>
         <a class="btn btn--sm nav__cta" href="#contact">Hire me</a>
         <button class="nav__menu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
       </div>
@@ -74,8 +75,8 @@
               production <b>ML</b>. <span class="hero__punch">Machines grade machines — I write the rubric.</span>
             </p>
             <div class="hero__cta rv">
-              <a class="btn btn--primary" href="#projects">Open the Index <span aria-hidden="true">↘</span></a>
-              <a class="btn" href="#contact">Commission Work</a>
+              <a class="btn btn--primary" href="#projects">See projects <span aria-hidden="true">↘</span></a>
+              <a class="btn" href="mailto:rachmadiapri@gmail.com">Email me</a>
             </div>
             <div class="hero__socials rv" aria-label="Social links">
               <a href="https://github.com/aprirachmadi" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
@@ -107,25 +108,31 @@
       </div>
     </section>
 
-    <!-- MARQUEE (items written once; motion.js clones them) -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Ships with receipts</span> <i aria-hidden="true">✳</i>
-        <span>LLM-as-a-Judge</span> <i aria-hidden="true">✳</i>
-        <span>84% human alignment</span> <i aria-hidden="true">✳</i>
-        <span>RAG</span> <i aria-hidden="true">✳</i>
-        <span>multi-judge 89%</span> <i aria-hidden="true">✳</i>
-        <span>agents</span> <i aria-hidden="true">✳</i>
-        <span>yolo reading ballots at 0.8% CER</span> <i aria-hidden="true">✳</i>
-        <span>fraud recall 79%</span> <i aria-hidden="true">✳</i>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-head__label label rv">01 / About</p>
+          <h2 class="sec-head__title" data-scramble>Statistically trained. Production-hardened.</h2>
+        </header>
       </div>
-    </div>
+
+      <div class="statement">
+        <div class="statement__pin wrap">
+          <p class="statement__text" id="aboutText">Statistics graduate of <span class="hl">Universitas Diponegoro</span> and a <span class="hl">Bangkit Machine Learning Distinction graduate</span> — I build models end-to-end across LLMs, computer vision, NLP, and tabular data, with a strong analytical foundation honed through <span class="hl">national data competitions</span>.</p>
+          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="Universitas">GPA 3.73</span>
+          <span class="pill" data-decor aria-hidden="true" data-at="Bangkit">94.24 / 100</span>
+          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="national">5 finals · 1st place</span>
+        </div>
+      </div>
+    </section>
 
     <!-- EXPERIENCE -->
     <section id="experience" class="section">
       <div class="wrap">
         <header class="sec-head">
-          <p class="sec-head__label label rv">01 / Experience</p>
+          <p class="sec-head__label label rv">02 / Experience</p>
           <h2 class="sec-head__title" data-scramble>Where the scorecards came from.</h2>
         </header>
 
@@ -215,7 +222,7 @@
     <section id="awards" class="section">
       <div class="wrap">
         <header class="sec-head">
-          <p class="sec-head__label label rv">02 / Awards &amp; Honors</p>
+          <p class="sec-head__label label rv">03 / Awards &amp; Honors</p>
           <h2 class="sec-head__title" data-scramble>Five finals. One first place. Zero by accident.</h2>
           <p class="sec-head__intro rv">Data-science and ML competition results across three years, including three consecutive Satria Data finals.</p>
         </header>
@@ -285,7 +292,7 @@
     <section id="projects" class="section">
       <div class="wrap">
         <header class="sec-head">
-          <p class="sec-head__label label rv">03 / Projects</p>
+          <p class="sec-head__label label rv">04 / Projects</p>
           <h2 class="sec-head__title" data-scramble>Sixteen exhibits. Nothing runs unaudited.</h2>
           <div class="sec-head__intro rv">
             <p>Systems I designed, trained, and built — with the metrics that matter.</p>
@@ -375,22 +382,13 @@
       </div>
     </section>
 
-    <!-- ABOUT / SKILLS -->
-    <section id="about" class="section">
+    <!-- SKILLS -->
+    <section id="skills" class="section">
       <div class="wrap">
         <header class="sec-head">
-          <p class="sec-head__label label rv">04 / About</p>
-          <h2 class="sec-head__title" data-scramble>Statistically trained. Production-hardened.</h2>
+          <p class="sec-head__label label rv">05 / Skills</p>
+          <h2 class="sec-head__kicker label rv">Ships with receipts</h2>
         </header>
-      </div>
-
-      <div class="statement">
-        <div class="statement__pin wrap">
-          <p class="statement__text" id="aboutText">Statistics graduate of <span class="hl">Universitas Diponegoro</span> and a <span class="hl">Bangkit Machine Learning Distinction graduate</span> — I build models end-to-end across LLMs, computer vision, NLP, and tabular data, with a strong analytical foundation honed through <span class="hl">national data competitions</span>.</p>
-          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="Universitas">GPA 3.73</span>
-          <span class="pill" data-decor aria-hidden="true" data-at="Bangkit">94.24 / 100</span>
-          <span class="pill pill--aq" data-decor aria-hidden="true" data-at="national">5 finals · 1st place</span>
-        </div>
       </div>
 
       <div class="stack wrap">
@@ -445,7 +443,7 @@
       <div class="wrap contact__grid">
         <div class="contact__main">
           <header class="sec-head sec-head--flush">
-            <p class="sec-head__label label rv">05 / Contact</p>
+            <p class="sec-head__label label rv">06 / Contact</p>
             <h2 class="sec-head__title contact__title" data-scramble>Let's put something on the record.</h2>
             <p class="sec-head__intro rv">Open to AI / ML Engineer and Data Scientist roles. The fastest way to reach me is email.</p>
           </header>

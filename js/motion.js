@@ -1,8 +1,8 @@
-/* Scroll motion: Lenis, scramble, reveals, counters, marquee,
+/* Scroll motion: Lenis, scramble, reveals, counters, hero intro,
    scroll-fill statement and stacking cards.
    Globals: initMotion({reduced, signal}), scrambleTo, countUp, revealAll, runHeroIntro, window.__lenis.
    Ported from the approved mock-up (motion-v3). Under reduced motion nothing
-   scrambles, counts, drifts or smooth-scrolls: everything is simply shown. */
+   scrambles, counts, smooth-scrolls: everything is simply shown. */
 
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%&*/<>{}";
 let motionReduced = false;
@@ -190,31 +190,6 @@ function initHeadingScramble() {
   document.querySelectorAll("[data-scramble]").forEach((el) => io.observe(el));
 }
 
-/* ---------- marquee ---------- */
-function initMarquee(reduced) {
-  const track = document.querySelector(".marquee__track");
-  if (!track) return null;
-  const unit = track.innerHTML;
-  track.innerHTML = unit + " " + unit + " " + unit;
-  if (reduced) return null;
-  const host = track.closest(".marquee");
-  let visible = true;
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(host);
-  let mx = 0, lastY = window.scrollY, vel = 0, dir = 1;
-  return function frame() {
-    const y = window.scrollY, dy = y - lastY;
-    lastY = y;
-    vel += (dy - vel) * 0.1;
-    if (Math.abs(dy) > 0.5) dir = dy > 0 ? 1 : -1;
-    if (!visible) return;
-    mx -= (0.6 + Math.abs(vel) * 0.35) * dir;
-    const w = track.scrollWidth / 3;
-    if (mx < -w) mx += w;
-    if (mx > 0) mx -= w;
-    track.style.transform = "translateX(" + mx + "px)";
-  };
-}
-
 /* ---------- scroll-fill statement ---------- */
 function initFill(reduced) {
   const text = document.getElementById("aboutText");
@@ -298,7 +273,6 @@ function initMotion(opts) {
     document.querySelectorAll(".rv").forEach((el) => el.classList.add("on"));
     document.querySelectorAll("[data-count]").forEach(countUp);
     initFill(true);
-    initMarquee(true);
     runHeroIntro({ scrambleName: false });
     return;
   }
@@ -310,7 +284,6 @@ function initMotion(opts) {
   }
   window.__lenis = lenis;
 
-  const marquee = initMarquee(false);
   const fill = initFill(false);
   const stack = initStack(false);
   const hero = initHeroScroll();
@@ -321,7 +294,6 @@ function initMotion(opts) {
 
   const loop = (t) => {
     if (lenis) lenis.raf(t);
-    if (marquee) marquee();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -339,16 +311,19 @@ function initMotion(opts) {
   initHeadingScramble();
 
   // anchor links: Lenis when present, native otherwise; always sweep after the jump
-  document.querySelectorAll('a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (ev) => {
-      const href = a.getAttribute("href");
-      const target = href.length > 1 ? document.querySelector(href) : null;
-      if (lenis && target) {
-        ev.preventDefault();
-        lenis.scrollTo(target, { offset: -80, onComplete: () => { onScroll(); revealAll(1.5); } });
-      }
-      [300, 900, 1600].forEach((ms) => setTimeout(() => { onScroll(); revealAll(1.5); }, ms));
-    });
+  // delegated, so links rendered later (the skills index) are covered too
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || ev.defaultPrevented) return;
+    const href = a.getAttribute("href");
+    let target = null;
+    try { target = href.length > 1 ? document.querySelector(href) : null; } catch (e) { target = null; }
+    if (lenis && target) {
+      ev.preventDefault();
+      if (history.replaceState) history.replaceState(null, "", href);
+      lenis.scrollTo(target, { offset: -80, onComplete: () => { onScroll(); revealAll(1.5); } });
+    }
+    [300, 900, 1600].forEach((ms) => setTimeout(() => { onScroll(); revealAll(1.5); }, ms));
   });
 
   onScroll();

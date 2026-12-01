@@ -14,6 +14,9 @@ const defaults = {
     ["Apri Dwi Rachmadi", "Apri Rachmadi"],
     ["apri.rachmadi", "Apri Rachmadi"],
     ["Designed & built with retro-futurist intent.", "Designed & built from signal, not noise."],
+    ["Open the Index", "See projects"],
+    ["Commission Work", "Email me"],
+    ["Open to work", "Open to AI engineering roles · Remote"],
   ],
   removedApproved: [
     "APR-2026 / EDITION 03 — SHOWING: ALL EXHIBITS",
@@ -24,9 +27,10 @@ const defaults = {
     "© 2026 / reserved for future evidence",
     "folio 03 / 16 exhibits",
     "View all projects",
+    "yolo reading ballots at 0.8% CER",
   ],
   order: {
-    labels: ["01 / Experience", "02 / Awards & Honors", "03 / Projects", "04 / About", "05 / Contact"],
+    labels: ["01 / About", "02 / Experience", "03 / Awards & Honors", "04 / Projects", "05 / Skills", "06 / Contact"],
     // section headings, used as window boundaries for the per-entry checks
     headings: {
       experience: "Where the scorecards came from.",
@@ -35,7 +39,7 @@ const defaults = {
       about: "Statistically trained. Production-hardened.",
       contact: "Let's put something on the record.",
     },
-    sections: ["experience", "awards", "projects", "about", "contact"],
+    sections: ["about", "experience", "awards", "projects", "skills", "contact"],
     experience: ["GDP Labs", "PT Salam Pacific Indonesia Lines", "Braincore", "Bangkit Academy", "Universitas Diponegoro"],
     awards: [
       "Satria Data Big Data Challenge 2024",
@@ -171,7 +175,7 @@ const uniq = (a) => [...new Set(a)];
 
 // Section numbering is being redone (order.labels checks the new numbers), so required keeps only the words.
 const stripNumber = (s) => s.replace(/^0[1-5](?: \/)? (?=\p{L})/u, "");
-const required = uniq(strings.filter((s) => !removedHit(s) && !/^0[1-5]$/.test(s)).map(transform).map(stripNumber)).filter(Boolean);
+const required = uniq(strings.filter((s) => !removedHit(s) && !/^0[1-6]$/.test(s)).map(transform).map(stripNumber)).filter(Boolean);
 const requiredAttrs = uniq([...attrs, ...attrList].filter(Boolean).map(transform));
 
 // per-entry records: every field must appear inside that entry's own window (see content-inventory.cjs)

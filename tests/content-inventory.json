@@ -11,6 +11,18 @@
     [
       "Designed & built with retro-futurist intent.",
       "Designed & built from signal, not noise."
+    ],
+    [
+      "Open the Index",
+      "See projects"
+    ],
+    [
+      "Commission Work",
+      "Email me"
+    ],
+    [
+      "Open to work",
+      "Open to AI engineering roles · Remote"
     ]
   ],
   "removedApproved": [
@@ -21,18 +33,20 @@
     "Exhibits 01–16 / verified & on record",
     "© 2026 / reserved for future evidence",
     "folio 03 / 16 exhibits",
-    "View all projects"
+    "View all projects",
+    "yolo reading ballots at 0.8% CER"
   ],
   "required": [
     "Apri Rachmadi — AI Engineer & Data Scientist",
     "Apri Rachmadi",
     ".",
     "Projects",
+    "Skills",
     "Experience",
     "Awards",
     "About",
     "Contact",
-    "Open to work",
+    "Open to AI engineering roles · Remote",
     "Hire me",
     "2026",
     "AI Engineer · Data Scientist",
@@ -43,12 +57,12 @@
     "RAG",
     "ML",
     "Machines grade machines — I write the rubric.",
-    "Open the Index",
-    "Commission Work",
+    "See projects",
+    "Email me",
     "On the bench — open for collaboration",
     "Based in Indonesia",
     "UTC+7 / Remote-ready",
-    "Ships with receipts ✳ LLM-as-a-Judge ✳ 84% human alignment ✳ RAG ✳ multi-judge 89% ✳ agents ✳ yolo reading ballots at 0.8% CER ✳ fraud recall 79% ✳",
+    "Ships with receipts",
     "84%",
     "LLM-judge human alignment",
     "89%",
@@ -199,11 +213,12 @@
   ],
   "order": {
     "labels": [
-      "01 / Experience",
-      "02 / Awards & Honors",
-      "03 / Projects",
-      "04 / About",
-      "05 / Contact"
+      "01 / About",
+      "02 / Experience",
+      "03 / Awards & Honors",
+      "04 / Projects",
+      "05 / Skills",
+      "06 / Contact"
     ],
     "headings": {
       "experience": "Where the scorecards came from.",
@@ -213,10 +228,11 @@
       "contact": "Let's put something on the record."
     },
     "sections": [
+      "about",
       "experience",
       "awards",
       "projects",
-      "about",
+      "skills",
       "contact"
     ],
     "experience": [
