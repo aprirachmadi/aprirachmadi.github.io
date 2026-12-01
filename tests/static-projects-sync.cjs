@@ -102,7 +102,7 @@ const expected = [
   `${I}<div class="proj-cards" id="projectCards">`,
   PROJECTS.slice(1, 3).map(card).join("\n"),
   `${I}</div>`,
-  `${I}<div class="proj-filters" id="projectFilters"><span class="label">View all projects</span></div>`,
+  `${I}<div class="proj-filters" id="projectFilters"></div>`,
   `${I}<div class="projects" id="projectIndex">`,
   PROJECTS.map(row).join("\n"),
   `${I}</div>`,
