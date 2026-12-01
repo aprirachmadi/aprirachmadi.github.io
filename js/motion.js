@@ -140,6 +140,10 @@ function decodeIn(el, speed) {
   if (motionReduced || !el || el._decoding) return Promise.resolve();
   el._decoding = true;
   const orig = el.innerHTML;
+  // Scrambled glyphs are wider than the final text and can wrap to a second line;
+  // hold the final height so nothing around the label jumps while it decodes.
+  const hold = el.offsetHeight;
+  if (hold) { el.style.height = hold + "px"; el.style.overflow = "hidden"; }
   const jobs = [];
   const walk = (node) => {
     [...node.childNodes].forEach((n) => {
@@ -158,7 +162,12 @@ function decodeIn(el, speed) {
     });
   };
   walk(el);
-  return Promise.all(jobs).then(() => { el.innerHTML = orig; el._decoding = false; });
+  return Promise.all(jobs).then(() => {
+    el.innerHTML = orig;
+    el.style.height = "";
+    el.style.overflow = "";
+    el._decoding = false;
+  });
 }
 
 /* Digits roll through glyphs and lock in left to right (hero proof only). */
