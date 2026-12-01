@@ -1173,6 +1173,8 @@ html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacit
 .contact__email:hover { color: var(--aqua); border-color: rgba(143, 227, 214, 0.6); }
 .contact__copied { display: inline-block; margin-left: 14px; font-family: var(--font-mono); font-size: 13px; color: var(--aqua); vertical-align: middle; }
 .contact__copied:empty { display: none; }
+.contact__loc { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 18px; color: var(--mut); }
+.contact__loc span + span::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 12px 1px 0; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px rgba(183, 166, 255, 0.6); }
 .contact__socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .contact__socials a {
   padding: 9px 16px;
