@@ -404,31 +404,51 @@ const SKILLS = [
 const TOOL_ALIASES = {
   "YOLOv8 / YOLO11": ["YOLOv8", "YOLO11"],
   OpenCV: ["OpenCV", "cv2"],
-  "Tool Calling": ["Tool Calling", "tool-calling"],
-  "LLM Evaluation": ["LLM Evaluation", "LLM-as-a-Judge"],
 };
 function toolKey(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
-// Written evidence: a tool counts for a project when its tech list or its own text names it,
-// and for a role (experience or education) when that entry's text names it.
-// One-letter names (R) only match exact tech-list entries, never free text.
-function mentions(tool, text) {
-  return (TOOL_ALIASES[tool] || [tool]).some((a) => {
-    if (a.length < 2) return false;
-    const re = new RegExp("(^|[^a-z0-9])" + a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)");
-    return re.test(String(text).toLowerCase());
-  });
-}
+// Where each skill was actually used. A project counts when its tech list names the tool
+// (exact library match), or when the work itself required it, judged from what the project
+// and role entries describe, not from word matching:
+//   RAG / tool calling / LLM evaluation are what the agent projects and GDP Labs are built on;
+//   React, Next.js and TypeScript front ends run on Node.js; SQLite, PostgreSQL and Prisma mean SQL;
+//   pandas work means NumPy; deployed services and production pipelines ship in Docker;
+//   a statistics degree means R.
+const SKILL_EVIDENCE = {
+  Python: { roles: ["job-gdp-labs", "job-spil", "job-braincore", "job-bangkit"] },
+  TypeScript: { projects: ["tilik-agent", "rulebook", "geo-lens"] },
+  SQL: { projects: ["tilik-agent", "dispatch", "ingfo-loker", "recall-learning"], roles: ["job-gdp-labs", "job-braincore"] },
+  R: { roles: ["job-undip"] },
+  LangChain: { roles: ["job-spil"] },
+  "Tool Calling": { projects: ["tilik-agent", "rulebook", "dispatch", "rottom-chat", "ingfo-loker"] },
+  RAG: { projects: ["tilik-agent", "dispatch", "rottom-chat"], roles: ["job-gdp-labs", "job-spil"] },
+  "LLM Evaluation": { projects: ["tilik-agent", "rulebook", "dispatch", "rottom-chat"], roles: ["job-gdp-labs"] },
+  TensorFlow: { roles: ["job-bangkit"] },
+  Transformers: { projects: ["fire-smoke"] },
+  "scikit-learn": { roles: ["job-gdp-labs", "job-braincore"] },
+  "YOLOv8 / YOLO11": { roles: ["job-spil"] },
+  TrOCR: { roles: ["job-undip"] },
+  PaddleOCR: { roles: ["job-spil"] },
+  MobileNet: { roles: ["job-spil"] },
+  ChromaDB: { roles: ["job-spil"] },
+  pandas: { roles: ["job-gdp-labs", "job-braincore"] },
+  NumPy: { projects: ["nids", "carbon-emission", "satellite-precipitation-nowcasting", "geo-lens"], roles: ["job-gdp-labs", "job-braincore"] },
+  Flask: { roles: ["job-spil"] },
+  React: { projects: ["tilik-agent", "rulebook"] },
+  "Node.js": { projects: ["tilik-agent", "rulebook", "rottom-chat", "geo-lens", "recall-learning"] },
+  Docker: { projects: ["tilik-agent", "dispatch", "rottom-chat", "ingfo-loker"], roles: ["job-gdp-labs"] },
+};
 function projectsUsing(tool, projects) {
   const keys = (TOOL_ALIASES[tool] || [tool]).map(toolKey);
+  const extra = (SKILL_EVIDENCE[tool] || {}).projects || [];
   return projects
     .map((p, i) => ({ p, n: i + 1 }))
-    .filter(({ p }) => (p.tech || []).some((t) => keys.includes(toolKey(t))) ||
-      mentions(tool, [p.title, p.sub, p.description, p.longDescription, p.methods, ...(p.feats || [])].filter(Boolean).join(" ")));
+    .filter(({ p }) => (p.tech || []).some((t) => keys.includes(toolKey(t))) || extra.includes(p.id));
 }
 function rolesUsing(tool, roles) {
-  return roles.map((r, i) => ({ r, n: i + 1 })).filter(({ r }) => mentions(tool, r.text));
+  const ids = (SKILL_EVIDENCE[tool] || {}).roles || [];
+  return roles.map((r, i) => ({ r, n: i + 1 })).filter(({ r }) => ids.includes(r.id));
 }
 function skillIndexHTML(skills, projects, roles) {
   roles = roles || [];
