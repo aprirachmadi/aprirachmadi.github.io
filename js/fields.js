@@ -1,6 +1,7 @@
 /* Signal (hero) and Tokens (contact) canvas fields.
    initSignalField(canvas, {reduced}) and initTokenField(canvas, {reduced, mark, host})
-   both return {start(), stop()} and keep canvas.dataset.running in sync. */
+   both return {start(), stop()} and keep canvas.dataset.running in sync.
+   The Signal handle also has reset(): clear the trails so the field builds from empty. */
 (function () {
   "use strict";
   var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
@@ -80,10 +81,16 @@
     if (opts.reduced) {
       settle();
       canvas.dataset.running = "false";
-      return { start: function () {}, stop: function () {} };
+      return { start: function () {}, stop: function () {}, reset: function () {} };
     }
     size();
-    return makeRunner(canvas, function () { step(true); });
+    var run = makeRunner(canvas, function () { step(true); });
+    run.reset = function () {
+      x.globalCompositeOperation = "source-over";
+      x.fillStyle = "#07070b"; x.fillRect(0, 0, W, H);
+      P = []; for (var i = 0, n = count(); i < n; i++) P.push(spawn());
+    };
+    return run;
   };
 
   window.initTokenField = function (canvas, opts) {

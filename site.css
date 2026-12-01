@@ -53,6 +53,27 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+/* Opening (js/opening.js): the cover and glyph canvas exist only while it plays.
+   While it plays the page can't scroll; opening.js keeps any classic scrollbar's
+   gutter during the lock, so nothing shifts when it lifts. */
+html.opening-lock { overflow: hidden; }
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #07070b;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.opening.is-out { opacity: 0; pointer-events: none; }
+.opening__glyphs {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 901;
+  pointer-events: none;
+}
+
 body {
   background: #07070b;
   color: var(--fg);

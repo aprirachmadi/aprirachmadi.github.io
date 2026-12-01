@@ -11,8 +11,9 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 if (REDUCED_MOTION) document.documentElement.classList.add("reduce-motion");
 
 /* ---------------- Canvas fields (js/fields.js) ---------------- */
+let signal = null; // handed to motion.js so the opening can restart the field from empty
 if (typeof window.initSignalField === "function") {
-  const signal = initSignalField(document.getElementById("signalCanvas"), { reduced: REDUCED_MOTION });
+  signal = initSignalField(document.getElementById("signalCanvas"), { reduced: REDUCED_MOTION });
   signal.start();
   const tokens = initTokenField(document.getElementById("tokenCanvas"), { reduced: REDUCED_MOTION, host: document.getElementById("contact") });
   tokens.start();
@@ -22,7 +23,7 @@ if (typeof window.initSignalField === "function") {
    motion.js owns reveals (adds .on to .rv). If it is missing or failed to load,
    show everything at once so no content stays hidden. */
 if (typeof window.initMotion === "function") {
-  initMotion({ reduced: REDUCED_MOTION });
+  initMotion({ reduced: REDUCED_MOTION, signal });
 } else {
   document.querySelectorAll(".rv").forEach((el) => el.classList.add("on"));
 }

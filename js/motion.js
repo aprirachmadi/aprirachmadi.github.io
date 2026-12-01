@@ -1,6 +1,6 @@
 /* Scroll motion: Lenis, scramble, reveals, counters, marquee,
    scroll-fill statement and stacking cards.
-   Globals: initMotion, scrambleTo, countUp, revealAll, runHeroIntro, window.__lenis.
+   Globals: initMotion({reduced, signal}), scrambleTo, countUp, revealAll, runHeroIntro, window.__lenis.
    Ported from the approved mock-up (motion-v3). Under reduced motion nothing
    scrambles, counts, drifts or smooth-scrolls: everything is simply shown. */
 
@@ -352,8 +352,20 @@ function initMotion(opts) {
   });
 
   onScroll();
-  // hero intro waits for fonts; the opening (Task 6) may call runHeroIntro itself later
+  // the tokens opening (js/opening.js) plays first; once it hands off, the hero intro
+  // continues. When it doesn't play (repeat visit, deep link, error), the name scrambles in.
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  fontsReady.then(() => runHeroIntro({ scrambleName: true }));
+  let opening;
+  try {
+    const nameEl = document.querySelector(".hero__name");
+    opening = typeof playOpening === "function" && nameEl
+      ? Promise.resolve(playOpening({ nameEl, signal: opts && opts.signal, reduced }))
+      : Promise.resolve({ played: false });
+  } catch (e) {
+    opening = Promise.resolve({ played: false });
+  }
+  opening
+    .catch(() => ({ played: false }))
+    .then((r) => fontsReady.then(() => runHeroIntro({ scrambleName: !(r && r.played) })));
   setTimeout(() => { heroHeld = false; revealAll(); }, 6000); // safety: never leave the hero hidden
 }
