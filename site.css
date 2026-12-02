@@ -1361,6 +1361,31 @@ html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacit
   .si__tool { font-size: 19px; }
 }
 
+/* About: three short paragraphs inside the one filled statement */
+.statement__para { display: block; }
+.statement__para + .statement__para { margin-top: 0.7em; }
+
+/* Skills dot key: only where the column headings are hidden */
+.si__key { display: none; }
+@media (max-width: 1100px) {
+  .si__key { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-bottom: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
+  .si__key span { display: inline-flex; align-items: center; gap: 8px; }
+  .si__key i { width: 8px; height: 8px; border-radius: 2px; background: var(--aqua); }
+  .si__key i.role { border-radius: 50%; background: var(--violet); }
+}
+
+/* Phones: no small print under 12px */
+@media (max-width: 560px) {
+  .label, .award__place::before, .filter-pill, .project__tag, .project__year, .project__detail h4,
+  .prow__n, .prow__cat, .prow__year, .prow__feat, .project__meta dt, .project__tech span,
+  .si__strip, .si__gname, .si__gmeta, .si__links a, .num small { font-size: 12px; }
+  .award__meta { font-size: 13px; }
+}
+
+@media (max-width: 560px) and (max-height: 720px) {
+  .statement__text { font-size: 20px; }
+}
+
 /* ---------------- Reduced motion ---------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -459,6 +459,7 @@ function skillIndexHTML(skills, projects, roles) {
   const tools = skills.reduce((a, g) => a + g.tools.length, 0);
   const out = [
     `<div class="si__strip"><p><b>${tools}</b> tools</p><p><b>${skills.length}</b> domains</p><p><b>${N}</b> projects</p>${R ? `<p><b>${R}</b> roles &amp; studies</p>` : ""}</div>`,
+    `<p class="si__key" data-decor aria-hidden="true"><span><i></i>Projects</span>${R ? `<span><i class="role"></i>Roles &amp; studies</span>` : ""}</p>`,
     `<table class="si__table" role="table" aria-labelledby="skillsLabel" style="--n:${N + R}">`,
     `<thead role="rowgroup"><tr class="si__cols" role="row"><th class="si__c-tool" scope="col" role="columnheader">Tool</th><th class="si__c-cat" scope="col" role="columnheader">Category</th><th class="si__c-used" scope="col" role="columnheader"><span class="si__c-label">Used in</span><span class="si__legend" data-decor aria-hidden="true"><i>Projects</i><i>Roles</i></span></th></tr></thead>`,
   ];
