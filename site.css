@@ -633,12 +633,7 @@ html.js .hero__socials.on a:hover { transition-delay: 0s; }
   -webkit-text-fill-color: var(--mut);
 }
 .award--win .award__place { text-shadow: none; filter: drop-shadow(0 0 24px rgba(183, 166, 255, 0.22)); }
-.award:not(.award--win) .award__place::before { /* finals: aqua tick + bright number */
-  padding-left: 30px;
-  background: linear-gradient(var(--aqua), var(--aqua)) left center / 20px 2px no-repeat;
-  color: var(--fg);
-  -webkit-text-fill-color: var(--fg);
-}
+.award:not(.award--win) .award__place { color: var(--aqua); } /* finals */
 .award__name {
   font-weight: 400;
   font-size: clamp(20px, 1.9vw, 28px);
