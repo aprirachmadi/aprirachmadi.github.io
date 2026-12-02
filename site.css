@@ -1346,14 +1346,18 @@ html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacit
 @media (max-width: 560px) {
   .nav__prog { padding-left: 10px; }
   .nav__prog span { display: none; } /* just the current number where the bar is narrow */
-  .si { --si-dot: 6px; --si-gap: 3px; }
-  .si__strip { column-gap: 22px; }
+  .si { --si-dot: 5px; --si-gap: 2px; }
+  .si__strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 22px; }
   .si__strip b { display: block; margin: 0 0 8px; font-size: 40px; }
   /* the status keeps its dot; its words stay for screen readers (the hero repeats the status) */
   .nav__status-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .nav__status .dot { width: 7px; height: 7px; }
   .hero__meta { flex-direction: column; }
   .hero__key { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .si__tool { font-size: 19px; }
 }
 
 /* ---------------- Reduced motion ---------------- */
