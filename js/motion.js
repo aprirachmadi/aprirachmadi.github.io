@@ -239,6 +239,7 @@ function runHeroIntro(opts) {
     decodeIn(status, 2.6).then(() => { const d = status.querySelector(".dot"); if (d) d.classList.add("ping"); });
   });
   if (lede) at(260, () => lede.classList.add("on"));
+  label(hero.querySelector(".hero__wins"), 480);
   label(hero.querySelector(".hero__proof-head"), 380);
   rows.forEach((row, i) => at(520 + i * 160, () => {
     row.classList.add("on");
