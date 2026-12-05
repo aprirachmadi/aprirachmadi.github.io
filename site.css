@@ -376,7 +376,7 @@ html.js .job__bullets li:nth-child(5) { transition-delay: 0.32s; }
 }
 .hero__lede b { color: var(--fg); }
 .hero__punch { color: var(--fg); }
-.hero__wins { margin-top: 18px; color: var(--fg); }
+.hero__wins { display: none; margin-top: 18px; color: var(--fg); } /* phones only; wider screens carry it in the eyebrow */
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero__socials { display: flex; gap: 8px; margin-top: 20px; }
 .hero__socials a {
@@ -1355,6 +1355,8 @@ html.js:not(.reduce-motion) .si__ghead.rv.on .si__gnum { transform: none; opacit
   .nav__status-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .nav__status .dot { width: 7px; height: 7px; }
   .hero__meta { flex-direction: column; }
+  .hero__wins-top { display: none; }
+  .hero__wins { display: block; }
   .hero__key { font-size: 12px; }
 }
 
