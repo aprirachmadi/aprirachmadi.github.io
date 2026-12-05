@@ -265,8 +265,11 @@ function initHeadingScramble() {
       const el = e.target;
       io.unobserve(el);
       const text = el.textContent;
-      el.style.minHeight = el.offsetHeight + "px"; // scrambled glyphs must not reflow the section
-      scrambleTo(el, text, { speed: 1 }).then(() => { el.style.minHeight = ""; });
+      // scrambled glyphs are wider and can add a line; hold the exact height so nothing below moves
+      el.style.height = el.offsetHeight + "px";
+      el.style.overflow = "clip";
+      el.style.overflowClipMargin = "0.15em"; // keep descenders
+      scrambleTo(el, text, { speed: 1 }).then(() => { el.style.height = el.style.overflow = el.style.overflowClipMargin = ""; });
     });
   }, { threshold: 0.2 });
   document.querySelectorAll("[data-scramble]").forEach((el) => io.observe(el));
