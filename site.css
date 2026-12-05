@@ -376,6 +376,7 @@ html.js .job__bullets li:nth-child(5) { transition-delay: 0.32s; }
 }
 .hero__lede b { color: var(--fg); }
 .hero__punch { color: var(--fg); }
+.hero__wins { margin-top: 18px; color: var(--fg); }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero__socials { display: flex; gap: 8px; margin-top: 20px; }
 .hero__socials a {
